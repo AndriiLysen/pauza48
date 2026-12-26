@@ -312,7 +312,7 @@
   <canvas id="wrapped-canvas" width="1080" height="1920" class="hidden"></canvas>
 
   <script>
-    // ====== CONFIG (Вставь свои ссылки Naffy.io перед запуском) ======
+    // ====== CONFIG ======
     const VALID_CODES = ['PAUZA48PRO', 'PRO2027'];
     const NAFFY_LINKS = {
       pro39: 'https://www.naffy.io/',
@@ -561,7 +561,6 @@
       renderWrapped();
     }
 
-    // ====== UI & LANGUAGE ======
     function applyLang() {
       const t = I18N[state.lang];
       document.documentElement.lang = state.lang;
@@ -584,7 +583,6 @@
       document.getElementById('btn-freeze').textContent = t.btnFreeze;
       document.getElementById('btn-skip-now').textContent = t.btnSkipNow;
 
-      // Trigger chips
       const tc = document.getElementById('trigger-chips');
       tc.innerHTML = '';
       t.triggers.forEach((tr, idx) => {
@@ -601,4 +599,429 @@
 
       document.getElementById('pill-compass').textContent = t.pillCompass;
       document.getElementById('pill-rage').textContent = t.pillRage;
-      document.getElementById('pill-traps').innerHTML = t.pillTraps + (state.isPro ? '' : ' <span class="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-indigo-500/30 text-indigo-20
+      document.getElementById('pill-traps').innerHTML = t.pillTraps + (state.isPro ? '' : ' <span class="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-indigo-500/30 text-indigo-200">PRO</span>');
+      document.getElementById('pill-noise').innerHTML = t.pillNoise + (state.isPro ? '' : ' <span class="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-indigo-500/30 text-indigo-200">PRO</span>');
+
+      document.getElementById('cmp-title').textContent = t.cmpTitle;
+      document.getElementById('cmp-sub').textContent = t.cmpSub;
+      document.getElementById('axis-top').textContent = t.axisTop;
+      document.getElementById('axis-bottom').textContent = t.axisBottom;
+      document.getElementById('axis-left').textContent = t.axisLeft;
+      document.getElementById('axis-right').textContent = t.axisRight;
+
+      document.getElementById('rage-title').textContent = t.rageTitle;
+      document.getElementById('rage-desc').textContent = t.rageDesc;
+      document.getElementById('rage-input').placeholder = t.ragePh;
+      document.getElementById('btn-burn').textContent = t.btnBurn;
+
+      document.getElementById('traps-title').textContent = t.trapsTitle;
+      document.getElementById('traps-desc').textContent = t.trapsDesc;
+      document.getElementById('traps-lock-title').textContent = t.lockTitle;
+      document.getElementById('traps-lock-desc').textContent = t.lockDesc;
+      document.getElementById('btn-unlock-traps').textContent = t.btnUnlock;
+      document.getElementById('traps-content').innerHTML = t.trapsList.map(([h, d], i) => `
+        <div class="rounded-2xl bg-slate-950/80 border border-slate-800 p-3.5">
+          <div class="text-xs font-bold text-amber-300">${i + 1}. ${h}</div>
+          <div class="text-xs text-slate-300 mt-1">${d}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('noise-title').textContent = t.noiseTitle;
+      document.getElementById('noise-desc').textContent = t.noiseDesc;
+      document.getElementById('noise-lock-title').textContent = t.lockTitle;
+      document.getElementById('noise-lock-desc').textContent = t.lockDesc;
+      document.getElementById('btn-unlock-noise').textContent = t.btnUnlock;
+      document.getElementById('btn-noise-toggle').textContent = isNoisePlaying ? t.btnNoiseStop : t.btnNoiseStart;
+      document.getElementById('lbl-vol').textContent = t.lblVol;
+
+      document.getElementById('wrap-title').textContent = t.wrapTitle;
+      document.getElementById('wrap-sub').textContent = t.wrapSub;
+      document.getElementById('btn-download-card').textContent = t.btnDownload;
+      document.getElementById('stat-lbl-1').textContent = t.stat1;
+      document.getElementById('stat-lbl-2').textContent = t.stat2;
+      document.getElementById('stat-lbl-3').textContent = t.stat3;
+      document.getElementById('stat-lbl-4').textContent = t.stat4;
+      document.getElementById('coffee-title').textContent = t.coffeeTitle;
+      document.getElementById('coffee-sub').textContent = t.coffeeSub;
+      document.getElementById('naffy-coffee-link').textContent = t.coffeeBtn;
+      document.getElementById('lbl-history').textContent = t.lblHistory;
+      document.getElementById('btn-clear-data').textContent = t.btnClear;
+
+      document.getElementById('pw-badge').textContent = t.pwBadge;
+      document.getElementById('pw-title').textContent = t.pwTitle;
+      document.getElementById('pw-list').innerHTML = t.pwItems.map(x => `<li>${x}</li>`).join('');
+      document.getElementById('pw-price-sub').textContent = t.pwPriceSub;
+      document.getElementById('pw-cta').textContent = t.pwCta;
+      document.getElementById('pw-code-lbl').textContent = t.pwCodeLbl;
+      document.getElementById('btn-apply-code').textContent = t.btnApplyCode;
+      document.getElementById('pw-disclaimer').textContent = t.pwDisclaimer;
+
+      recalcBrake();
+      renderProUI();
+      renderFreezer();
+      renderWrapped();
+    }
+
+    function switchTab(tab) {
+      ['brake', 'freezer', 'calm', 'wrapped'].forEach(id => {
+        document.getElementById('view-' + id).classList.toggle('hidden', id !== tab);
+      });
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        const active = b.dataset.tab === tab;
+        b.classList.toggle('bg-slate-800', active);
+        b.classList.toggle('text-white', active);
+        b.classList.toggle('text-slate-400', !active);
+      });
+    }
+
+    function switchTool(tool) {
+      ['compass', 'rage', 'traps', 'noise'].forEach(id => {
+        document.getElementById('tool-' + id).classList.toggle('hidden', id !== tool);
+      });
+      document.querySelectorAll('.tool-pill').forEach(b => {
+        const active = b.dataset.tool === tool;
+        b.classList.toggle('ring-2', active);
+        b.classList.toggle('ring-indigo-400', active);
+      });
+    }
+
+    function recalcBrake() {
+      const price = Math.max(0, Number(document.getElementById('imp-price').value) || 0);
+      const rate = Math.max(1, Number(document.getElementById('imp-rate').value) || 1);
+      state.hourlyRate = rate;
+      const hours = (price / rate).toFixed(1);
+      document.getElementById('imp-hours-output').textContent = `${hours} ${I18N[state.lang].hoursUnit}`;
+    }
+
+    document.getElementById('btn-freeze').addEventListener('click', () => {
+      const t = I18N[state.lang];
+      const price = Math.max(0, Number(document.getElementById('imp-price').value) || 0);
+      if (price <= 0) return;
+      if (!state.isPro && state.freezer.length >= FREE_FREEZER_LIMIT) {
+        const fb = document.getElementById('brake-feedback');
+        fb.textContent = t.frzLimitHit;
+        fb.className = 'text-xs text-amber-300 font-medium';
+        openPaywall();
+        return;
+      }
+      const name = document.getElementById('imp-name').value.trim() || (state.lang === 'pl' ? 'Impulsywny zakup' : 'Імпульсивна покупка');
+      const rate = Math.max(1, Number(document.getElementById('imp-rate').value) || 1);
+      state.freezer.unshift({
+        id: Date.now(),
+        name,
+        price,
+        hours: Number((price / rate).toFixed(1)),
+        trigger: t.triggers[selectedTriggerIdx],
+        unlockAt: Date.now() + 48 * 3600 * 1000
+      });
+      document.getElementById('imp-name').value = '';
+      const fb = document.getElementById('brake-feedback');
+      fb.textContent = t.frzAdded;
+      fb.className = 'text-xs text-cyan-300 font-medium';
+      saveState();
+    });
+
+    document.getElementById('btn-skip-now').addEventListener('click', () => {
+      const t = I18N[state.lang];
+      const price = Math.max(0, Number(document.getElementById('imp-price').value) || 0);
+      if (price <= 0) return;
+      const name = document.getElementById('imp-name').value.trim() || (state.lang === 'pl' ? 'Impulsywny zakup' : 'Імпульсивна покупка');
+      const rate = Math.max(1, Number(document.getElementById('imp-rate').value) || 1);
+      state.logs.unshift({
+        ts: new Date().toISOString(),
+        name,
+        savedPln: price,
+        hours: Number((price / rate).toFixed(1)),
+        trigger: t.triggers[selectedTriggerIdx]
+      });
+      document.getElementById('imp-name').value = '';
+      const fb = document.getElementById('brake-feedback');
+      fb.textContent = t.savedNow(price);
+      fb.className = 'text-xs text-emerald-400 font-medium';
+      saveState();
+    });
+
+    function formatCountdown(ms) {
+      if (ms <= 0) return '00:00:00';
+      const s = Math.floor(ms / 1000);
+      const h = String(Math.floor(s / 3600)).padStart(2, '0');
+      const m = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
+      const sec = String(s % 60).padStart(2, '0');
+      return `${h}:${m}:${sec}`;
+    }
+
+    function renderFreezer() {
+      const t = I18N[state.lang];
+      document.getElementById('frz-limit-badge').textContent = state.isPro
+        ? `${state.freezer.length} / ∞`
+        : `${state.freezer.length} / ${FREE_FREEZER_LIMIT}`;
+
+      const box = document.getElementById('freezer-list');
+      if (!state.freezer.length) {
+        box.innerHTML = `<div class="text-xs text-slate-500 py-4 text-center">${t.frzEmpty}</div>`;
+        return;
+      }
+      box.innerHTML = state.freezer.map(item => {
+        const rem = item.unlockAt - Date.now();
+        const status = rem <= 0
+          ? `<span class="text-emerald-400 font-semibold">${t.frzReady}</span>`
+          : `<span class="text-cyan-300 font-mono">${t.frzLeft} ${formatCountdown(rem)}</span>`;
+        return `
+          <div class="rounded-2xl bg-slate-950/90 border border-slate-800 p-4 space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="text-sm font-bold text-white">${item.name}</div>
+                <div class="text-xs text-slate-400 mt-0.5">${item.price} zł · ${item.hours} h · ${item.trigger}</div>
+              </div>
+              <div class="text-xs text-right">${status}</div>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="resolveFreeze(${item.id}, true)" class="flex-1 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white transition">${t.btnResisted}</button>
+              <button onclick="resolveFreeze(${item.id}, false)" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 transition">${t.btnBought}</button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    window.resolveFreeze = function(id, saved) {
+      const idx = state.freezer.findIndex(x => x.id === id);
+      if (idx === -1) return;
+      const item = state.freezer[idx];
+      state.freezer.splice(idx, 1);
+      if (saved) {
+        state.logs.unshift({
+          ts: new Date().toISOString(),
+          name: item.name,
+          savedPln: item.price,
+          hours: item.hours,
+          trigger: item.trigger
+        });
+      }
+      saveState();
+    };
+    setInterval(() => { if (!document.getElementById('view-freezer').classList.contains('hidden')) renderFreezer(); }, 1000);
+
+    const pad = document.getElementById('compass-pad');
+    const dot = document.getElementById('compass-dot');
+    let dragging = false;
+
+    function pointCompass(cx, cy) {
+      const r = pad.getBoundingClientRect();
+      const x = Math.max(0, Math.min(1, (cx - r.left) / r.width));
+      const y = Math.max(0, Math.min(1, (cy - r.top) / r.height));
+      dot.style.left = (x * 100) + '%';
+      dot.style.top = (y * 100) + '%';
+      dot.classList.remove('hidden');
+      const key = (y < 0.5 ? 't' : 'b') + (x < 0.5 ? 'l' : 'r');
+      const z = I18N[state.lang].zones[key];
+      document.getElementById('compass-result').classList.remove('hidden');
+      document.getElementById('compass-zone-title').textContent = z.t;
+      document.getElementById('compass-advice').textContent = z.a;
+    }
+    pad.addEventListener('pointerdown', e => { dragging = true; pointCompass(e.clientX, e.clientY); });
+    window.addEventListener('pointermove', e => { if (dragging) pointCompass(e.clientX, e.clientY); });
+    window.addEventListener('pointerup', () => { dragging = false; });
+
+    document.getElementById('btn-burn').addEventListener('click', () => {
+      const inp = document.getElementById('rage-input');
+      if (!inp.value.trim()) return;
+      if (navigator.vibrate) navigator.vibrate([40, 30, 70]);
+      inp.classList.add('burning');
+      setTimeout(() => {
+        inp.value = '';
+        inp.classList.remove('burning');
+        const fb = document.getElementById('rage-feedback');
+        fb.textContent = I18N[state.lang].rageDone;
+        fb.classList.remove('hidden');
+      }, 1100);
+    });
+
+    function toggleNoise() {
+      const t = I18N[state.lang];
+      const btn = document.getElementById('btn-noise-toggle');
+      if (!isNoisePlaying) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const size = 2 * audioCtx.sampleRate;
+        const buf = audioCtx.createBuffer(1, size, audioCtx.sampleRate);
+        const out = buf.getChannelData(0);
+        let last = 0;
+        for (let i = 0; i < size; i++) {
+          const w = Math.random() * 2 - 1;
+          out[i] = (last + 0.02 * w) / 1.02;
+          last = out[i];
+          out[i] *= 3.2;
+        }
+        noiseNode = audioCtx.createBufferSource();
+        noiseNode.buffer = buf;
+        noiseNode.loop = true;
+        gainNode = audioCtx.createGain();
+        gainNode.gain.value = Number(document.getElementById('noise-vol').value);
+        noiseNode.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+        noiseNode.start(0);
+        isNoisePlaying = true;
+        btn.textContent = t.btnNoiseStop;
+        let rem = 15 * 60;
+        clearInterval(focusInterval);
+        focusInterval = setInterval(() => {
+          rem--;
+          document.getElementById('focus-timer').textContent = `${String(Math.floor(rem / 60)).padStart(2, '0')}:${String(rem % 60).padStart(2, '0')}`;
+          if (rem <= 0) toggleNoise();
+        }, 1000);
+      } else {
+        try { noiseNode.stop(); audioCtx.close(); } catch (e) {}
+        clearInterval(focusInterval);
+        isNoisePlaying = false;
+        btn.textContent = t.btnNoiseStart;
+        document.getElementById('focus-timer').textContent = '15:00';
+      }
+    }
+    document.getElementById('btn-noise-toggle').addEventListener('click', toggleNoise);
+    document.getElementById('noise-vol').addEventListener('input', e => { if (gainNode) gainNode.gain.value = Number(e.target.value); });
+
+    function computeStats() {
+      const saved = state.logs.reduce((a, x) => a + (Number(x.savedPln) || 0), 0);
+      const hours = state.logs.reduce((a, x) => a + (Number(x.hours) || 0), 0).toFixed(1);
+      const count = state.logs.length;
+      const freq = {};
+      state.logs.forEach(x => { freq[x.trigger] = (freq[x.trigger] || 0) + 1; });
+      const top = Object.entries(freq).sort((a, b) => b[1] - a[1])[0]?.[0] || '—';
+      return { saved, hours, count, top };
+    }
+
+    function renderWrapped() {
+      const s = computeStats();
+      const t = I18N[state.lang];
+      document.getElementById('stat-saved').textContent = `${s.saved} zł`;
+      document.getElementById('stat-hours').textContent = `${s.hours} h`;
+      document.getElementById('stat-resisted').textContent = s.count;
+      document.getElementById('stat-top').textContent = s.top;
+
+      const list = document.getElementById('history-list');
+      if (!state.logs.length) {
+        list.innerHTML = `<div class="text-slate-500">${t.historyEmpty}</div>`;
+        return;
+      }
+      list.innerHTML = state.logs.slice(0, 10).map(item => {
+        const d = new Date(item.ts).toLocaleDateString(state.lang === 'pl' ? 'pl-PL' : 'uk-UA', { day: '2-digit', month: '2-digit' });
+        return `<div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-950/70 border border-slate-800/80">
+          <div><span class="text-slate-500 mr-2">${d}</span><strong class="text-slate-200">${item.name}</strong> <span class="text-slate-500">(${item.trigger})</span></div>
+          <span class="text-emerald-400 font-bold">+${item.savedPln} zł</span>
+        </div>`;
+      }).join('');
+    }
+
+    document.getElementById('btn-download-card').addEventListener('click', () => {
+      const s = computeStats();
+      const t = I18N[state.lang];
+      const canvas = document.getElementById('wrapped-canvas');
+      const ctx = canvas.getContext('2d');
+      const grad = ctx.createLinearGradient(0, 0, 1080, 1920);
+      grad.addColorStop(0, '#0f172a');
+      grad.addColorStop(0.5, '#1e1b4b');
+      grad.addColorStop(1, '#090d16');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 1080, 1920);
+
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = 'bold 42px Inter, sans-serif';
+      ctx.fillText(t.cardHeader, 90, 180);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 92px Inter, sans-serif';
+      ctx.fillText(t.cardTitle1, 90, 320);
+      ctx.fillText(t.cardTitle2, 90, 425);
+
+      const cards = [
+        { k: t.cardK1, v: `${s.saved} zł`, c: '#34d399' },
+        { k: t.cardK2, v: `${s.hours} h`, c: '#fbbf24' },
+        { k: t.cardK3, v: String(s.count), c: '#ffffff' },
+        { k: t.cardK4, v: s.top, c: '#a5b4fc' }
+      ];
+      cards.forEach((item, i) => {
+        const y = 560 + i * 270;
+        ctx.fillStyle = 'rgba(255,255,255,0.06)';
+        ctx.fillRect(90, y, 900, 220);
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '600 32px Inter, sans-serif';
+        ctx.fillText(item.k, 140, y + 75);
+        ctx.fillStyle = item.c;
+        ctx.font = '800 68px Inter, sans-serif';
+        ctx.fillText(item.v.slice(0, 22), 140, y + 165);
+      });
+
+      ctx.fillStyle = '#64748b';
+      ctx.font = '500 34px Inter, sans-serif';
+      ctx.fillText(t.cardFooter, 90, 1780);
+
+      const link = document.createElement('a');
+      link.download = `pauza48-wrapped-${state.lang}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    });
+
+    function renderProUI() {
+      const t = I18N[state.lang];
+      document.getElementById('traps-locked').classList.toggle('hidden', state.isPro);
+      document.getElementById('traps-content').classList.toggle('hidden', !state.isPro);
+      document.getElementById('noise-locked').classList.toggle('hidden', state.isPro);
+      document.getElementById('noise-content').classList.toggle('hidden', !state.isPro);
+      document.getElementById('btn-pro-header').textContent = state.isPro ? t.proActive : t.proBtn;
+    }
+
+    function openPaywall() { document.getElementById('paywall-modal').classList.remove('hidden'); }
+    function closePaywall() { document.getElementById('paywall-modal').classList.add('hidden'); }
+
+    document.getElementById('btn-apply-code').addEventListener('click', () => {
+      const code = document.getElementById('unlock-code-input').value.trim().toUpperCase();
+      const msg = document.getElementById('unlock-msg');
+      const t = I18N[state.lang];
+      if (VALID_CODES.includes(code)) {
+        state.isPro = true;
+        saveState();
+        msg.textContent = t.codeOk;
+        msg.className = 'text-xs text-emerald-400 font-semibold';
+        setTimeout(closePaywall, 900);
+      } else {
+        msg.textContent = t.codeErr;
+        msg.className = 'text-xs text-rose-400';
+      }
+    });
+
+    document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+    document.querySelectorAll('.tool-pill').forEach(b => b.addEventListener('click', () => switchTool(b.dataset.tool)));
+    document.querySelectorAll('.open-paywall').forEach(b => b.addEventListener('click', openPaywall));
+    document.getElementById('btn-pro-header').addEventListener('click', openPaywall);
+    document.getElementById('close-paywall').addEventListener('click', closePaywall);
+    ['imp-price', 'imp-rate'].forEach(id => document.getElementById(id).addEventListener('input', recalcBrake));
+    document.getElementById('lang-toggle').addEventListener('click', () => {
+      state.lang = state.lang === 'pl' ? 'ua' : 'pl';
+      saveState();
+      applyLang();
+    });
+    document.getElementById('btn-clear-data').addEventListener('click', () => {
+      if (confirm(I18N[state.lang].clearConfirm)) {
+        state.freezer = [];
+        state.logs = [];
+        saveState();
+      }
+    });
+
+    document.getElementById('imp-rate').value = state.hourlyRate || 40;
+    document.getElementById('naffy-pro-link').href = NAFFY_LINKS.pro39;
+    document.getElementById('naffy-coffee-link').href = NAFFY_LINKS.coffee;
+
+    const urlCode = new URLSearchParams(window.location.search).get('unlock');
+    if (urlCode && VALID_CODES.includes(urlCode.toUpperCase())) {
+      state.isPro = true;
+      saveState();
+    }
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    applyLang();
+  </script>
+</body>
+</html>
