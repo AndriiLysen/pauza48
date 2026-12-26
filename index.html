@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Pauza48 — Anty-impuls & Skarbonka</title>
+  <title>LifeShift · Dziennik, Zmiany & Budżet</title>
   <meta name="theme-color" content="#0b0f19" />
   <link rel="manifest" href="manifest.json" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -15,813 +15,1117 @@
       color: #f8fafc;
       -webkit-tap-highlight-color: transparent;
     }
-    .compass-grid {
-      background:
-        radial-gradient(circle at 82% 18%, rgba(250, 204, 21, 0.24), transparent 45%),
-        radial-gradient(circle at 18% 18%, rgba(239, 68, 68, 0.28), transparent 45%),
-        radial-gradient(circle at 18% 82%, rgba(99, 102, 241, 0.26), transparent 45%),
-        radial-gradient(circle at 82% 82%, rgba(16, 185, 129, 0.24), transparent 45%),
-        #111827;
-      touch-action: none;
+    .glass {
+      background: rgba(17, 24, 39, 0.85);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
     }
     @keyframes burnAway {
       0% { opacity: 1; transform: scale(1); filter: blur(0px); color: #f8fafc; }
       40% { opacity: 0.9; transform: scale(1.01); filter: blur(1px); color: #fb923c; background-color: rgba(234, 88, 12, 0.22); }
       100% { opacity: 0; transform: scale(0.95) translateY(-18px); filter: blur(10px); color: #ef4444; }
     }
-    .burning { animation: burnAway 1.1s ease-in forwards; }
-    .glass {
-      background: rgba(17, 24, 39, 0.8);
-      backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-    }
+    .burning { animation: burnAway 1.0s ease-in forwards; }
+    input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- Top Bar -->
+  <!-- TOP HEADER + LIVE BALANCE -->
   <header class="sticky top-0 z-30 glass border-b border-slate-800/80">
-    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between">
-      <div class="flex items-center gap-2.5">
-        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-400 flex items-center justify-center font-extrabold text-slate-950 text-sm">
-          48
+    <div class="max-w-3xl mx-auto px-3.5 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div id="avatar-badge" class="w-9 h-9 shrink-0 rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-400 flex items-center justify-center font-extrabold text-slate-950 text-sm">
+          LS
         </div>
-        <div>
-          <div class="font-bold text-sm tracking-tight leading-none">Pauza48</div>
-          <div id="badge-privacy" class="text-[11px] text-emerald-400/90 mt-0.5"></div>
+        <div class="min-w-0">
+          <div id="hdr-name" class="font-bold text-sm leading-tight truncate">Mój Dziennik</div>
+          <div id="hdr-balance-row" class="text-xs font-semibold text-emerald-400 leading-tight mt-0.5">0 zł</div>
         </div>
       </div>
 
-      <div class="flex items-center gap-2">
-        <button id="lang-toggle" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition">
-          UA
-        </button>
-        <button id="btn-pro-header" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white transition">
-          Pro · 39 zł
-        </button>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btn-backup" title="Backup" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 transition">💾</button>
+        <button id="lang-toggle" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 transition">UA</button>
+        <button id="btn-pro-header" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white transition">Pro</button>
       </div>
     </div>
   </header>
 
-  <!-- Main Container -->
-  <main class="flex-1 max-w-3xl w-full mx-auto px-4 py-5 pb-24 space-y-5">
+  <!-- MAIN -->
+  <main class="flex-1 max-w-3xl w-full mx-auto px-3.5 py-4 pb-24 space-y-4">
 
-    <!-- Navigation Tabs -->
-    <nav class="grid grid-cols-4 gap-1.5 p-1 rounded-2xl bg-slate-900/90 border border-slate-800">
-      <button data-tab="brake" id="nav-brake" class="tab-btn py-2.5 rounded-xl text-[11px] sm:text-xs font-semibold transition bg-slate-800 text-white"></button>
-      <button data-tab="freezer" id="nav-freezer" class="tab-btn py-2.5 rounded-xl text-[11px] sm:text-xs font-semibold transition text-slate-400 hover:text-white"></button>
-      <button data-tab="calm" id="nav-calm" class="tab-btn py-2.5 rounded-xl text-[11px] sm:text-xs font-semibold transition text-slate-400 hover:text-white"></button>
-      <button data-tab="wrapped" id="nav-wrapped" class="tab-btn py-2.5 rounded-xl text-[11px] sm:text-xs font-semibold transition text-slate-400 hover:text-white"></button>
+    <!-- 4 TABS -->
+    <nav class="grid grid-cols-4 gap-1 p-1 rounded-2xl bg-slate-900/95 border border-slate-800 sticky top-[60px] z-20">
+      <button data-tab="profile" id="nav-profile" class="tab-btn py-2.5 rounded-xl text-[11px] sm:text-xs font-semibold transition bg-slate-800 text-white"></button>
+      <button data-tab="shifts" id="nav-shifts" class="tab-btn py-2.5 rounded-xl text-[11px] sm:text-xs font-semibold transition text-slate-400 hover:text-white"></button>
+      <button data-tab="money" id="nav-money" class="tab-btn py-2.5 rounded-xl text-[11px] sm:text-xs font-semibold transition text-slate-400 hover:text-white"></button>
+      <button data-tab="brake" id="nav-brake" class="tab-btn py-2.5 rounded-xl text-[11px] sm:text-xs font-semibold transition text-slate-400 hover:text-white"></button>
     </nav>
 
-    <!-- TAB 1: IMPULSE BRAKE (MAIN ENTRY) -->
-    <section id="view-brake" class="space-y-4">
-      <div class="glass rounded-3xl p-5 sm:p-6 space-y-5">
-        <div>
-          <h1 id="brake-title" class="text-xl sm:text-2xl font-bold tracking-tight"></h1>
-          <p id="brake-sub" class="text-xs sm:text-sm text-slate-400 mt-1"></p>
-        </div>
+    <!-- ================= TAB 1: PROFILE / DASHBOARD ================= -->
+    <section id="view-profile" class="space-y-4">
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <!-- Live Balance & Safe Daily Limit -->
+      <div class="glass rounded-3xl p-5 space-y-4">
+        <div class="flex items-start justify-between gap-3">
           <div>
-            <label id="lbl-item" class="block text-xs text-slate-400 mb-1"></label>
-            <input id="imp-name" type="text" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-400" />
+            <div id="lbl-cur-balance" class="text-xs text-slate-400"></div>
+            <div id="dash-balance" class="text-3xl font-extrabold text-white mt-0.5">0 zł</div>
           </div>
-          <div>
-            <label id="lbl-price" class="block text-xs text-slate-400 mb-1"></label>
-            <input id="imp-price" type="number" min="1" value="180" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-400" />
-          </div>
-          <div>
-            <label id="lbl-rate" class="block text-xs text-slate-400 mb-1"></label>
-            <input id="imp-rate" type="number" min="1" value="40" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-400" />
+          <div class="text-right">
+            <div id="lbl-daily-limit" class="text-xs text-slate-400"></div>
+            <div id="dash-daily-limit" class="text-xl font-extrabold text-cyan-300 mt-0.5">0 zł</div>
           </div>
         </div>
 
-        <!-- Hours of life box -->
-        <div class="rounded-2xl bg-slate-950/90 border border-slate-800 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div>
-            <div id="lbl-hours-cost" class="text-xs text-slate-400"></div>
-            <div id="imp-hours-output" class="text-2xl sm:text-3xl font-extrabold text-amber-300 mt-0.5">4.5 h</div>
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="rounded-2xl bg-slate-950/80 border border-slate-800 p-2.5">
+            <div id="lbl-stat-start" class="text-[10px] text-slate-400"></div>
+            <div id="dash-start" class="text-sm font-bold text-slate-200 mt-0.5">0 zł</div>
           </div>
-          <div id="imp-question" class="text-xs text-slate-400 max-w-xs"></div>
+          <div class="rounded-2xl bg-slate-950/80 border border-slate-800 p-2.5">
+            <div id="lbl-stat-earned" class="text-[10px] text-slate-400"></div>
+            <div id="dash-earned" class="text-sm font-bold text-emerald-400 mt-0.5">+0 zł</div>
+          </div>
+          <div class="rounded-2xl bg-slate-950/80 border border-slate-800 p-2.5">
+            <div id="lbl-stat-spent" class="text-[10px] text-slate-400"></div>
+            <div id="dash-spent" class="text-sm font-bold text-rose-400 mt-0.5">-0 zł</div>
+          </div>
         </div>
 
-        <!-- Emotional trigger selector -->
-        <div class="space-y-2">
-          <div id="lbl-trigger" class="text-xs font-medium text-slate-300"></div>
-          <div id="trigger-chips" class="flex flex-wrap gap-2"></div>
-        </div>
-
-        <!-- Action buttons -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-          <button id="btn-freeze" class="py-3 px-4 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 text-sm font-bold text-white transition">
-          </button>
-          <button id="btn-skip-now" class="py-3 px-4 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-sm font-semibold text-emerald-300 transition">
-          </button>
-        </div>
-
-        <p id="brake-feedback" class="hidden text-xs text-emerald-400 font-medium"></p>
+        <!-- Goal Reminder Banner -->
+        <div id="goal-reminder-box" class="rounded-2xl p-3.5 text-xs leading-relaxed border"></div>
       </div>
+
+      <!-- Daily Mood Check-in + Monthly Emotional Background -->
+      <div class="glass rounded-3xl p-5 space-y-3.5">
+        <div class="flex items-center justify-between">
+          <h2 id="mood-title" class="text-sm font-bold text-white"></h2>
+          <span id="mood-today-badge" class="text-[11px] text-slate-400"></span>
+        </div>
+        <div id="mood-buttons" class="grid grid-cols-5 gap-2"></div>
+        <div id="mood-summary-box" class="rounded-2xl bg-slate-950/80 border border-slate-800 p-3.5 space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <span id="mood-month-lbl" class="text-slate-400"></span>
+            <strong id="mood-month-score" class="text-indigo-300"></strong>
+          </div>
+          <div id="mood-bars" class="flex h-2.5 rounded-full overflow-hidden bg-slate-800"></div>
+          <p id="mood-advice" class="text-xs text-slate-300"></p>
+        </div>
+      </div>
+
+      <!-- Character Setup Card -->
+      <div class="glass rounded-3xl p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 id="char-title" class="text-sm font-bold text-indigo-300"></h2>
+          <button id="btn-toggle-char" class="text-xs text-slate-400 hover:text-white transition"></button>
+        </div>
+        <div id="char-form" class="grid grid-cols-2 gap-3">
+          <div>
+            <label id="lbl-c-name" class="block text-[11px] text-slate-400 mb-1"></label>
+            <input id="c-name" type="text" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-400" />
+          </div>
+          <div>
+            <label id="lbl-c-age" class="block text-[11px] text-slate-400 mb-1"></label>
+            <input id="c-age" type="number" min="14" max="99" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-400" />
+          </div>
+          <div>
+            <label id="lbl-c-rate" class="block text-[11px] text-slate-400 mb-1"></label>
+            <input id="c-rate" type="number" min="1" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-400" />
+          </div>
+          <div>
+            <label id="lbl-c-start" class="block text-[11px] text-slate-400 mb-1"></label>
+            <input id="c-start" type="number" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-400" />
+          </div>
+          <button id="btn-save-char" class="col-span-2 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-bold text-white transition"></button>
+        </div>
+      </div>
+
     </section>
 
-    <!-- TAB 2: 48H FREEZER -->
-    <section id="view-freezer" class="hidden space-y-4">
-      <div class="glass rounded-3xl p-5 sm:p-6 space-y-4">
-        <div class="flex items-start justify-between gap-2">
+    <!-- ================= TAB 2: SHIFTS & INCOME CALENDAR ================= -->
+    <section id="view-shifts" class="hidden space-y-4">
+      <div class="glass rounded-3xl p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <button id="btn-prev-month" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm">‹</button>
+          <div class="text-center">
+            <h2 id="cal-month-title" class="text-base font-bold text-white capitalize"></h2>
+            <div id="cal-month-summary" class="text-xs text-emerald-400 font-semibold mt-0.5"></div>
+          </div>
+          <button id="btn-next-month" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm">›</button>
+        </div>
+
+        <!-- Weekday headers -->
+        <div id="cal-weekdays" class="grid grid-cols-7 gap-1 text-center text-[10px] font-semibold text-slate-400"></div>
+        <!-- Days grid -->
+        <div id="cal-grid" class="grid grid-cols-7 gap-1.5"></div>
+      </div>
+
+      <!-- Day Shift Editor -->
+      <div id="shift-editor" class="glass rounded-3xl p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 id="shift-ed-title" class="text-sm font-bold text-cyan-300"></h3>
+          <button id="btn-del-shift" class="hidden text-xs text-rose-400 hover:text-rose-300"></button>
+        </div>
+
+        <!-- Quick hours -->
+        <div class="flex flex-wrap gap-2">
+          <button data-h="8" class="q-hour px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-indigo-600 text-xs font-semibold">8 h</button>
+          <button data-h="10" class="q-hour px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-indigo-600 text-xs font-semibold">10 h</button>
+          <button data-h="12" class="q-hour px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-indigo-600 text-xs font-semibold">12 h</button>
+          <button data-h="0" class="q-hour px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs text-slate-300" id="btn-dayoff"></button>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5">
           <div>
-            <h2 id="frz-title" class="text-lg font-bold text-cyan-300"></h2>
-            <p id="frz-sub" class="text-xs text-slate-400 mt-0.5"></p>
+            <label id="lbl-sh-hours" class="block text-[11px] text-slate-400 mb-1"></label>
+            <input id="sh-hours" type="number" step="0.5" min="0" value="8" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white" />
           </div>
-          <span id="frz-limit-badge" class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-800 text-slate-300"></span>
-        </div>
-
-        <div id="freezer-list" class="space-y-3"></div>
-      </div>
-    </section>
-
-    <!-- TAB 3: ANTI-STRESS & DETOX -->
-    <section id="view-calm" class="hidden space-y-4">
-      <div class="flex gap-2 overflow-x-auto pb-1">
-        <button data-tool="compass" id="pill-compass" class="tool-pill shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-500/20 text-indigo-200 border border-indigo-500/40"></button>
-        <button data-tool="rage" id="pill-rage" class="tool-pill shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700"></button>
-        <button data-tool="traps" id="pill-traps" class="tool-pill shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700"></button>
-        <button data-tool="noise" id="pill-noise" class="tool-pill shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700"></button>
-      </div>
-
-      <!-- SUB-TOOL 1: 2D COMPASS (FREE) -->
-      <div id="tool-compass" class="tool-card glass rounded-3xl p-5 space-y-4">
-        <div>
-          <h2 id="cmp-title" class="text-lg font-bold"></h2>
-          <p id="cmp-sub" class="text-xs text-slate-400 mt-0.5"></p>
-        </div>
-
-        <div class="relative max-w-sm mx-auto">
-          <div id="compass-pad" class="compass-grid relative w-full aspect-square rounded-3xl border border-slate-700/80 cursor-crosshair overflow-hidden select-none">
-            <div class="absolute inset-x-0 top-1/2 h-px bg-white/15 pointer-events-none"></div>
-            <div class="absolute inset-y-0 left-1/2 w-px bg-white/15 pointer-events-none"></div>
-            <span id="axis-top" class="absolute top-2.5 left-1/2 -translate-x-1/2 text-[10px] font-semibold uppercase text-slate-300/80 pointer-events-none"></span>
-            <span id="axis-bottom" class="absolute bottom-2.5 left-1/2 -translate-x-1/2 text-[10px] font-semibold uppercase text-slate-300/80 pointer-events-none"></span>
-            <span id="axis-left" class="absolute left-2.5 top-1/2 -translate-y-1/2 text-[10px] font-semibold text-rose-300/80 pointer-events-none"></span>
-            <span id="axis-right" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] font-semibold text-emerald-300/80 pointer-events-none"></span>
-            <div id="compass-dot" class="hidden absolute w-6 h-6 -ml-3 -mt-3 rounded-full bg-white shadow-[0_0_20px_rgba(255,255,255,0.9)] border-4 border-indigo-600 pointer-events-none"></div>
+          <div>
+            <label id="lbl-sh-rate" class="block text-[11px] text-slate-400 mb-1"></label>
+            <input id="sh-rate" type="number" min="0" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white" />
+          </div>
+          <div>
+            <label id="lbl-sh-bonus" class="block text-[11px] text-slate-400 mb-1"></label>
+            <input id="sh-bonus" type="number" min="0" value="0" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white" />
           </div>
         </div>
 
-        <div id="compass-result" class="hidden rounded-2xl bg-slate-950/80 border border-slate-800 p-4 space-y-2">
-          <div id="compass-zone-title" class="text-sm font-bold text-cyan-300"></div>
-          <p id="compass-advice" class="text-xs text-slate-300 leading-relaxed"></p>
-        </div>
-      </div>
-
-      <!-- SUB-TOOL 2: RAGE ROOM (FREE) -->
-      <div id="tool-rage" class="tool-card hidden glass rounded-3xl p-5 space-y-4">
-        <div>
-          <h2 id="rage-title" class="text-lg font-bold text-rose-300"></h2>
-          <p id="rage-desc" class="text-xs text-slate-400 mt-1"></p>
-        </div>
-        <textarea id="rage-input" rows="4" class="w-full rounded-2xl bg-slate-950/90 border border-slate-700 p-4 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-rose-500"></textarea>
-        <button id="btn-burn" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-sm font-semibold text-white transition"></button>
-        <p id="rage-feedback" class="hidden text-xs text-emerald-400 font-medium"></p>
-      </div>
-
-      <!-- SUB-TOOL 3: 12 MARKETPLACE TRAPS (PRO) -->
-      <div id="tool-traps" class="tool-card hidden glass rounded-3xl p-5 space-y-4">
-        <div>
-          <h2 id="traps-title" class="text-lg font-bold text-amber-300"></h2>
-          <p id="traps-desc" class="text-xs text-slate-400 mt-1"></p>
-        </div>
-
-        <div id="traps-locked" class="rounded-2xl bg-slate-950/80 border border-indigo-500/30 p-5 text-center space-y-3">
-          <div id="traps-lock-title" class="text-sm font-semibold text-white"></div>
-          <p id="traps-lock-desc" class="text-xs text-slate-400"></p>
-          <button class="open-paywall px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white transition" id="btn-unlock-traps"></button>
-        </div>
-
-        <div id="traps-content" class="hidden space-y-2.5"></div>
-      </div>
-
-      <!-- SUB-TOOL 4: BROWN NOISE (PRO) -->
-      <div id="tool-noise" class="tool-card hidden glass rounded-3xl p-5 space-y-4">
-        <div>
-          <h2 id="noise-title" class="text-lg font-bold text-cyan-300"></h2>
-          <p id="noise-desc" class="text-xs text-slate-400 mt-1"></p>
-        </div>
-
-        <div id="noise-locked" class="rounded-2xl bg-slate-950/80 border border-cyan-500/30 p-5 text-center space-y-3">
-          <div id="noise-lock-title" class="text-sm font-semibold text-white"></div>
-          <p id="noise-lock-desc" class="text-xs text-slate-400"></p>
-          <button class="open-paywall px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white transition" id="btn-unlock-noise"></button>
-        </div>
-
-        <div id="noise-content" class="hidden space-y-4">
-          <div class="flex flex-wrap items-center gap-3">
-            <button id="btn-noise-toggle" class="px-5 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-sm font-semibold text-white transition"></button>
-            <div id="focus-timer" class="font-mono text-lg font-bold text-cyan-300">15:00</div>
-          </div>
-          <div class="flex items-center gap-3">
-            <span id="lbl-vol" class="text-xs text-slate-400"></span>
-            <input id="noise-vol" type="range" min="0.02" max="0.35" step="0.01" value="0.12" class="w-40 accent-cyan-400" />
-          </div>
+        <div class="flex items-center justify-between pt-1">
+          <div id="sh-preview" class="text-sm font-bold text-emerald-400"></div>
+          <button id="btn-save-shift" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white transition"></button>
         </div>
       </div>
     </section>
 
-    <!-- TAB 4: WRAPPED & COFFEE -->
-    <section id="view-wrapped" class="hidden space-y-4">
-      <div class="glass rounded-3xl p-5 sm:p-6 space-y-5">
+    <!-- ================= TAB 3: EXPENSES & ANNUAL GOALS ================= -->
+    <section id="view-money" class="hidden space-y-4">
+
+      <!-- Quick Add Expense -->
+      <div class="glass rounded-3xl p-5 space-y-4">
+        <h2 id="exp-title" class="text-base font-bold text-white"></h2>
+
+        <div id="exp-cat-grid" class="grid grid-cols-4 gap-1.5"></div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <input id="exp-amount" type="number" min="1" class="rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-rose-400" />
+          <input id="exp-note" type="text" class="sm:col-span-2 rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-rose-400" />
+        </div>
+
+        <button id="btn-add-exp" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-xs sm:text-sm font-bold text-white transition"></button>
+      </div>
+
+      <!-- Where money goes (Category breakdown) -->
+      <div class="glass rounded-3xl p-5 space-y-3.5">
+        <div class="flex items-center justify-between">
+          <h3 id="exp-chart-title" class="text-sm font-bold text-slate-200"></h3>
+          <span id="exp-month-total" class="text-sm font-extrabold text-rose-400">0 zł</span>
+        </div>
+        <div id="exp-bars" class="space-y-2.5"></div>
+        <div class="pt-2 border-t border-slate-800 space-y-1.5" id="exp-list"></div>
+      </div>
+
+      <!-- Annual Goals -->
+      <div class="glass rounded-3xl p-5 space-y-4">
+        <div>
+          <h2 id="goals-title" class="text-base font-bold text-amber-300"></h2>
+          <p id="goals-sub" class="text-xs text-slate-400 mt-0.5"></p>
+        </div>
+
+        <div id="goals-list" class="space-y-3"></div>
+
+        <!-- Add Goal Form -->
+        <div class="rounded-2xl bg-slate-950/80 border border-slate-800 p-4 space-y-3">
+          <div id="goal-presets" class="flex flex-wrap gap-1.5"></div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <input id="g-title" type="text" class="col-span-2 rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-white" />
+            <div>
+              <label id="lbl-g-target" class="block text-[10px] text-slate-400 mb-1"></label>
+              <input id="g-target" type="number" min="1" value="5000" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-white" />
+            </div>
+            <div>
+              <label id="lbl-g-saved" class="block text-[10px] text-slate-400 mb-1"></label>
+              <input id="g-saved" type="number" min="0" value="0" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-white" />
+            </div>
+            <div class="col-span-2">
+              <label id="lbl-g-month" class="block text-[10px] text-slate-400 mb-1"></label>
+              <input id="g-month" type="month" value="2027-07" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-white" />
+            </div>
+          </div>
+          <button id="btn-add-goal" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition"></button>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ================= TAB 4: 48H BRAKE + ANTI-STRESS + WRAPPED ================= -->
+    <section id="view-brake" class="hidden space-y-4">
+
+      <!-- Purchase Calculator in Hours of Life -->
+      <div class="glass rounded-3xl p-5 space-y-4">
+        <div>
+          <h2 id="brk-title" class="text-base font-bold text-cyan-300"></h2>
+          <p id="brk-sub" class="text-xs text-slate-400 mt-0.5"></p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <input id="brk-name" type="text" class="rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white" />
+          <input id="brk-price" type="number" min="1" value="250" class="rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white" />
+        </div>
+
+        <div class="rounded-2xl bg-slate-950/90 border border-slate-800 p-4 space-y-1.5">
+          <div id="brk-hours-lbl" class="text-xs text-slate-400"></div>
+          <div id="brk-hours-out" class="text-2xl font-extrabold text-amber-300"></div>
+          <div id="brk-goal-impact" class="text-xs text-rose-300"></div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <button id="btn-freeze-48" class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-600 text-xs font-bold text-white transition"></button>
+          <button id="btn-skip-48" class="py-2.5 px-3 rounded-xl bg-emerald-600/20 border border-emerald-500/40 text-xs font-semibold text-emerald-300 transition"></button>
+        </div>
+        <p id="brk-feedback" class="hidden text-xs font-medium text-emerald-400"></p>
+      </div>
+
+      <!-- 48h Freezer List -->
+      <div class="glass rounded-3xl p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 id="frz-title" class="text-sm font-bold text-white"></h3>
+          <span id="frz-saved-total" class="text-xs font-bold text-emerald-400"></span>
+        </div>
+        <div id="freezer-list" class="space-y-2.5"></div>
+      </div>
+
+      <!-- Anti-stress quick tools (Rage + Brown Noise) -->
+      <div class="glass rounded-3xl p-5 space-y-4">
+        <h3 id="calm-title" class="text-sm font-bold text-rose-300"></h3>
+        <textarea id="rage-input" rows="3" class="w-full rounded-2xl bg-slate-950 border border-slate-700 p-3 text-xs text-white"></textarea>
         <div class="flex flex-wrap items-center justify-between gap-2">
+          <button id="btn-burn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-xs font-bold text-white"></button>
+          <button id="btn-noise-toggle" class="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-xs font-bold text-white"></button>
+        </div>
+        <p id="rage-feedback" class="hidden text-xs text-emerald-400"></p>
+      </div>
+
+      <!-- Wrapped PNG + Coffee -->
+      <div class="glass rounded-3xl p-5 space-y-3">
+        <div class="flex items-center justify-between gap-2">
           <div>
-            <h2 id="wrap-title" class="text-xl font-bold"></h2>
-            <p id="wrap-sub" class="text-xs text-slate-400 mt-0.5"></p>
+            <div id="wrap-title" class="text-sm font-bold text-white"></div>
+            <div id="wrap-sub" class="text-[11px] text-slate-400"></div>
           </div>
-          <button id="btn-download-card" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-fuchsia-600 hover:from-indigo-500 hover:to-fuchsia-500 text-xs font-semibold text-white transition"></button>
-        </div>
-
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div class="rounded-2xl bg-slate-950/90 border border-slate-800 p-4">
-            <div id="stat-lbl-1" class="text-[11px] text-slate-400"></div>
-            <div id="stat-saved" class="text-2xl font-extrabold text-emerald-400 mt-1">0 zł</div>
-          </div>
-          <div class="rounded-2xl bg-slate-950/90 border border-slate-800 p-4">
-            <div id="stat-lbl-2" class="text-[11px] text-slate-400"></div>
-            <div id="stat-hours" class="text-2xl font-extrabold text-amber-300 mt-1">0 h</div>
-          </div>
-          <div class="rounded-2xl bg-slate-950/90 border border-slate-800 p-4">
-            <div id="stat-lbl-3" class="text-[11px] text-slate-400"></div>
-            <div id="stat-resisted" class="text-2xl font-extrabold text-white mt-1">0</div>
-          </div>
-          <div class="rounded-2xl bg-slate-950/90 border border-slate-800 p-4">
-            <div id="stat-lbl-4" class="text-[11px] text-slate-400"></div>
-            <div id="stat-top" class="text-sm font-bold text-indigo-300 mt-2 truncate">—</div>
-          </div>
-        </div>
-
-        <!-- Postaw kawę (Naffy 0% commission) -->
-        <div class="rounded-2xl bg-amber-500/10 border border-amber-500/30 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <div id="coffee-title" class="text-sm font-bold text-amber-200"></div>
-            <div id="coffee-sub" class="text-xs text-slate-300 mt-0.5"></div>
-          </div>
-          <a id="naffy-coffee-link" href="https://www.naffy.io/" target="_blank" rel="noopener" class="shrink-0 text-center px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition"></a>
-        </div>
-
-        <div class="space-y-2">
-          <div class="flex items-center justify-between">
-            <span id="lbl-history" class="text-xs font-semibold text-slate-400 uppercase tracking-wider"></span>
-            <button id="btn-clear-data" class="text-[11px] text-slate-500 hover:text-rose-400 transition"></button>
-          </div>
-          <div id="history-list" class="space-y-2 text-xs text-slate-300"></div>
+          <button id="btn-download-card" class="shrink-0 px-3.5 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-fuchsia-600 text-xs font-bold text-white"></button>
         </div>
       </div>
+
     </section>
+
   </main>
 
-  <!-- Paywall Modal (39 zł one-time, Naffy) -->
-  <div id="paywall-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass max-w-md w-full rounded-3xl p-6 space-y-5 border border-slate-700">
-      <div class="flex items-start justify-between gap-2">
-        <div>
-          <span id="pw-badge" class="text-[11px] font-semibold uppercase tracking-wider text-indigo-400"></span>
-          <h3 id="pw-title" class="text-xl font-bold text-white mt-1"></h3>
-        </div>
-        <button id="close-paywall" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm">✕</button>
+  <!-- BACKUP MODAL (Export / Import JSON) -->
+  <div id="backup-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass max-w-sm w-full rounded-3xl p-5 space-y-4 border border-slate-700">
+      <div class="flex items-center justify-between">
+        <h3 id="bk-title" class="text-base font-bold text-white"></h3>
+        <button id="close-backup" class="w-7 h-7 rounded-full bg-slate-800 text-xs">✕</button>
       </div>
-
-      <ul id="pw-list" class="space-y-2 text-xs sm:text-sm text-slate-300"></ul>
-
-      <a id="naffy-pro-link" href="https://www.naffy.io/" target="_blank" rel="noopener" class="block rounded-2xl border-2 border-indigo-500 bg-indigo-950/50 hover:bg-indigo-900/50 p-4 text-center transition">
-        <div id="pw-price-sub" class="text-xs text-indigo-300"></div>
-        <div class="text-2xl font-extrabold text-white mt-0.5">39 zł</div>
-        <div id="pw-cta" class="text-xs font-semibold text-cyan-300 mt-1"></div>
-      </a>
-
-      <div class="pt-3 border-t border-slate-800 space-y-2">
-        <label id="pw-code-lbl" class="block text-xs text-slate-400"></label>
-        <div class="flex gap-2">
-          <input id="unlock-code-input" type="text" placeholder="PAUZA48PRO" class="flex-1 rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white uppercase focus:outline-none focus:border-indigo-400" />
-          <button id="btn-apply-code" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white transition"></button>
-        </div>
-        <p id="unlock-msg" class="text-xs hidden"></p>
-      </div>
-
-      <p id="pw-disclaimer" class="text-[11px] text-slate-500 leading-relaxed"></p>
+      <p id="bk-desc" class="text-xs text-slate-400"></p>
+      <button id="btn-export-json" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-bold text-white"></button>
+      <label class="block w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-center text-slate-200 cursor-pointer">
+        <span id="lbl-import-json"></span>
+        <input id="input-import-json" type="file" accept=".json" class="hidden" />
+      </label>
     </div>
   </div>
 
-  <!-- Offscreen Canvas for Wrapped 9:16 PNG -->
+  <!-- PAYWALL MODAL (Naffy 39 zł one-time) -->
+  <div id="paywall-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass max-w-md w-full rounded-3xl p-5 space-y-4 border border-slate-700">
+      <div class="flex items-start justify-between">
+        <div>
+          <span id="pw-badge" class="text-[10px] font-bold uppercase text-indigo-400"></span>
+          <h3 id="pw-title" class="text-lg font-bold text-white mt-0.5"></h3>
+        </div>
+        <button id="close-paywall" class="w-7 h-7 rounded-full bg-slate-800 text-xs">✕</button>
+      </div>
+      <ul id="pw-list" class="space-y-1.5 text-xs text-slate-300"></ul>
+      <a id="naffy-pro-link" href="https://www.naffy.io/" target="_blank" rel="noopener" class="block rounded-2xl border-2 border-indigo-500 bg-indigo-950/50 p-3.5 text-center">
+        <div id="pw-price-sub" class="text-xs text-indigo-300"></div>
+        <div class="text-2xl font-extrabold text-white">39 zł</div>
+        <div id="pw-cta" class="text-xs font-semibold text-cyan-300 mt-0.5"></div>
+      </a>
+      <div class="pt-2 border-t border-slate-800 flex gap-2">
+        <input id="unlock-code-input" type="text" placeholder="PAUZA48PRO" class="flex-1 rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white uppercase" />
+        <button id="btn-apply-code" class="px-4 py-2 rounded-xl bg-emerald-600 text-xs font-bold text-white"></button>
+      </div>
+      <p id="unlock-msg" class="text-xs hidden"></p>
+    </div>
+  </div>
+
   <canvas id="wrapped-canvas" width="1080" height="1920" class="hidden"></canvas>
 
   <script>
-    // ====== CONFIG ======
+    const STORAGE_KEY = 'lifeshift_v2_data';
     const VALID_CODES = ['PAUZA48PRO', 'PRO2027'];
-    const NAFFY_LINKS = {
-      pro39: 'https://www.naffy.io/',
-      coffee: 'https://www.naffy.io/'
-    };
-    const FREE_FREEZER_LIMIT = 3;
-    const STORAGE_KEY = 'pauza48_v1';
+    const NAFFY_PRO_URL = 'https://www.naffy.io/';
 
-    let state = loadState();
-    let selectedTriggerIdx = 0;
-    let audioCtx = null, noiseNode = null, gainNode = null, isNoisePlaying = false, focusInterval = null;
+    const CATS = [
+      { id: 'food', icon: '🛒', pl: 'Jedzenie', ua: 'Їжа', color: '#34d399' },
+      { id: 'kids', icon: '👶', pl: 'Dzieci', ua: 'Діти', color: '#fbbf24' },
+      { id: 'home', icon: '🏠', pl: 'Dom / Rach.', ua: 'Житло', color: '#60a5fa' },
+      { id: 'car', icon: '⛽', pl: 'Auto / Paliwo', ua: 'Авто / Бенз.', color: '#f97316' },
+      { id: 'clothes', icon: '👕', pl: 'Rzeczy', ua: 'Речі', color: '#a78bfa' },
+      { id: 'health', icon: '💊', pl: 'Zdrowie', ua: 'Ліки', color: '#f43f5e' },
+      { id: 'hobby', icon: '🎮', pl: 'Hobby', ua: 'Хобі', color: '#22d3ee' },
+      { id: 'unexp', icon: '⚡', pl: 'Nagłe', ua: 'Раптові', color: '#e879f9' }
+    ];
+
+    const MOODS = [
+      { v: 1, icon: '😫', color: '#ef4444' },
+      { v: 2, icon: '😕', color: '#f97316' },
+      { v: 3, icon: '😐', color: '#eab308' },
+      { v: 4, icon: '🙂', color: '#22c55e' },
+      { v: 5, icon: '🤩', color: '#06b6d4' }
+    ];
 
     const I18N = {
       pl: {
         langBtn: 'UA',
-        privacy: 'Local-First · dane tylko u Ciebie',
-        proBtn: 'Pro · 39 zł',
-        proActive: '✓ Pro aktywne',
-        navBrake: '🛑 Hamulec',
-        navFreezer: '❄️ Zamrażarka',
-        navCalm: '🧭 Antystres',
-        navWrapped: '📊 Skarbonka',
-        brakeTitle: 'Zanim klikniesz „Kup teraz”',
-        brakeSub: 'Przelicz zachciankę na godziny swojego życia i zamroź ją na 48 godzin.',
-        lblItem: 'Co chcesz kupić?',
-        itemPlaceholder: 'Np. buty z Zalando / gadżet z Temu',
-        lblPrice: 'Cena (zł)',
-        lblRate: 'Twój zarobek za 1h (zł)',
-        lblHoursCost: 'Ten zakup kosztuje Cię:',
-        hoursUnit: 'godz. życia',
-        impQuestion: 'Pytanie na pauzę: kupujesz samą rzecz, czy szybką dopaminę na 15 minut?',
-        lblTrigger: 'Co teraz czujesz? (Twój wyzwalacz):',
-        triggers: ['Nuda', 'Stres / napięcie', 'Promocja / FOMO', 'Zmęczenie', 'Złość', 'Nagroda dla siebie'],
-        btnFreeze: '❄️ Zamroź na 48 godzin',
-        btnSkipNow: '✓ Odpuść teraz (+ do skarbonki)',
-        frzLimitHit: 'Darmowy limit Zamrażarki (3 rzeczy) wyczerpany. Odblokuj Pro (39 zł na zawsze) lub rozstrzygnij starszą rzecz.',
-        frzAdded: '❄️ Zamrożono na 48h! Wróć tu za 2 dni — w 80% przypadków chęć mija.',
-        savedNow: (p) => `✓ Brawo! +${p} zł dodane do Twojej skarbonki.`,
-        frzTitle: 'Zamrażarka 48h',
-        frzSub: 'Rzeczy, którym dałeś(-aś) czas na ostygnięcie. Gdy minie 48h, zdecyduj na chłodno.',
-        frzEmpty: 'Zamrażarka jest pusta. Dodaj pierwszą zachciankę w zakładce Hamulec.',
-        frzReady: 'Minęło 48h! Nadal tego chcesz?',
-        frzLeft: 'Pozostało:',
+        navProfile: '👤 Profil',
+        navShifts: '📅 Zmiany',
+        navMoney: '💸 Wydatki',
+        navBrake: '🛑 Pauza 48h',
+        curBal: 'Twój aktualny balans',
+        dailyLim: 'Bezpieczny limit / dzień',
+        stStart: 'Start mies.',
+        stEarned: 'Zarobiono',
+        stSpent: 'Wydano',
+        goalRemNone: 'Dodaj cel roczny w zakładce Wydatki, aby widzieć ile odkładać co miesiąc.',
+        goalRemOk: (m) => `🎯 Plan na cele w tym miesiącu: odłóż <strong>${m} zł</strong>. Twój balans jest bezpieczny.`,
+        goalRemWarn: (m, b) => `⚠️ Uwaga! Na cele roczne potrzebujesz <strong>${m} zł</strong> w tym miesiącu, a Twój balans to <strong>${b} zł</strong>. Włącz tryb oszczędzania!`,
+        moodTitle: 'Jak minął Twój dzień?',
+        moodMonthLbl: 'Emocje w tym miesiącu:',
+        moodEmpty: 'Zaznacz nastrój pod koniec dnia, aby widzieć swój miesięczny trend.',
+        moodLow: '⚠️ Sporo trudnych dni w tym miesiącu. Zadbaj o odpoczynek — zajrzyj do zakładki Pauza 48h (Pokój złości / Szum).',
+        moodMid: '⚖️ Stabilny miesiąc, choć zdarzają się spadki. Uważaj na zakupy ze zmęczenia.',
+        moodHigh: '✨ Świetna energia w tym miesiącu! Tak trzymaj.',
+        charTitle: 'Twój Profil (Postać)',
+        editBtn: 'Edytuj / Ukryj',
+        cName: 'Imię',
+        cAge: 'Wiek',
+        cRate: 'Stawka / godz. (zł)',
+        cStart: 'Balans na start mies. (zł)',
+        saveChar: 'Zapisz profil',
+        weekdays: ['Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'Sb', 'Nd'],
+        shiftEdTitle: (d) => `Zmiana: ${d}`,
+        delShift: 'Usuń wpis',
+        dayOff: 'Wolne (0h)',
+        shHours: 'Godziny',
+        shRate: 'Stawka (zł/h)',
+        shBonus: 'Premia (zł)',
+        saveShift: 'Zapisz dzień',
+        expTitle: 'Dodaj wydatek',
+        expAmtPh: 'Kwota (zł)',
+        expNotePh: 'Opis (np. Biedronka, paliwo)',
+        addExpBtn: '+ Dodaj wydatek',
+        expChartTitle: 'Gdzie idą Twoje pieniądze (ten mies.)',
+        expEmpty: 'Brak wydatków w tym miesiącu.',
+        goalsTitle: '🎯 Cele na rok',
+        goalsSub: 'Wpisz co chcesz kupić i na kiedy — policzymy ile musisz odkładać co miesiąc.',
+        goalPresets: ['🏖️ Wakacje', '🚗 Auto', '🏠 Mieszkanie', '💻 Sprzęt'],
+        gTitlePh: 'Nazwa celu (np. Wakacje nad morzem)',
+        gTarget: 'Kwota celu (zł)',
+        gSaved: 'Już odłożone (zł)',
+        gMonth: 'Planowany miesiąc',
+        addGoalBtn: '+ Dodaj cel',
+        gPerMonth: (m) => `${m} zł / mies.`,
+        gAdd100: '+100 zł',
+        brkTitle: '🛑 Przelicznik zachcianek na godziny życia',
+        brkSub: 'Bierze Twoją stawkę z profilu i sprawdza wpływ na Twoje cele roczne.',
+        brkNamePh: 'Co chcesz kupić?',
+        brkHoursLbl: 'Ta rzecz kosztuje Cię:',
+        hrsUnit: 'godz. pracy',
+        brkGoalImpact: (pct) => pct > 0 ? `To aż ${pct}% tego, co musisz odłożyć na cele w tym miesiącu.` : 'Zastanów się, czy naprawdę tego potrzebujesz.',
+        btnFreeze: '❄️ Zamroź na 48h',
+        btnSkip: '✓ Odpuść (+ do skarbonki)',
+        frzTitle: '❄️ Zamrażarka 48h',
+        frzEmpty: 'Brak zamrożonych zakupów.',
+        frzSaved: (s) => `Uratowano: ${s} zł`,
         btnResisted: 'Odpuściłem (+zł)',
-        btnBought: 'Jednak kupiłem',
-        pillCompass: '🧭 Kompas 2D',
-        pillRage: '🔥 Pokój złości',
-        pillTraps: '🛒 Pułapki sklepów',
-        pillNoise: '🎧 Szum brązowy',
-        cmpTitle: 'Kompas emocji — co chcesz „zakupić”?',
-        cmpSub: 'Dotknij punktu na mapie. Nazwanie emocji obniża chęć kompulsywnego zakupu.',
-        axisTop: 'Wysokie napięcie',
-        axisBottom: 'Spadek energii',
-        axisLeft: 'Trudno',
-        axisRight: 'Lekko',
-        zones: {
-          tl: { t: 'Wysokie napięcie (Stres / Złość / FOMO)', a: 'Twój mózg szuka szybkiego rozładowania. Zanim otworzysz Allegro lub Temu, spal złość w Pokoju złości albo odłóż telefon na 10 minut.' },
-          bl: { t: 'Niska energia (Zmęczenie / Nuda / Smutek)', a: 'Zakupy wieczorem przy zmęczeniu to najczęstsza pułapka dopaminowa. Zamroź produkt na 48h — rano emocja opadnie.' },
-          tr: { t: 'Wysoka energia (Ekscytacja / Euforia)', a: 'Świetny nastrój też sprzyja wydawaniu („zasłużyłem!”). Zapisz ten stan i nie zamieniaj go odruchowo w rachunek BLIK.' },
-          br: { t: 'Spokój i równowaga', a: 'To najlepszy moment na racjonalne decyzje. Jeśli w Zamrażarce coś czeka ponad 48h — teraz oceń to na chłodno.' }
-        },
-        rageTitle: 'Cyfrowy pokój złości',
-        rageDesc: 'Wyrzuć z siebie stres zamiast wydawać pieniądze na pocieszenie. Tekst spłonie bez śladu.',
-        ragePh: 'Napisz wszystko, co Cię dziś wkurzyło...',
-        btnBurn: 'Spal i odetchnij',
-        rageDone: '✓ Tekst zniszczony. Zrób 3 głębokie wdechy — portfel bezpieczny.',
-        trapsTitle: '12 pułapek Allegro, Temu i Zalando',
-        trapsDesc: 'Szybka lista manipulacji sklepów i gotowe antidotum, które ratuje budżet.',
-        lockTitle: 'Dostępne w pakiecie Pro (39 zł na zawsze)',
-        lockDesc: 'Odblokowuje bezlimitową Zamrażarkę, 12 pułapek sklepów, Szum brązowy i PDF-przewodnik.',
-        btnUnlock: 'Odblokuj Pro lub wpisz kod',
-        trapsList: [
-          ['Fałszywe liczniki „Oferta wygasa za 04:59”', 'Odśwież stronę w trybie incognito — licznik zwykle startuje od nowa.'],
-          ['Darmowa dostawa od 45 zł (Smart)', 'Dokładanie rzeczy za 25 zł, żeby oszczędzić 10 zł na przesyłce, to strata 15 zł.'],
-          ['Koło fortuny i kupony na Temu', 'Kupon „-200 zł” wymaga wydania 600 zł na rzeczy, których nie planowałeś(-aś).'],
-          ['„Ostatnie 2 sztuki w magazynie”', 'Klasyczny wyzwalacz FOMO. Jeśli zniknie — za tydzień pojawi się identyczny produkt.'],
-          ['Płatności odroczone (PayPo / Klarna)', 'Oszukują mózg, że zakupy są „za darmo”. Zawsze wpisuj pełną cenę w Hamulec.'],
-          ['Przekreślona „cena katalogowa”', 'Nie patrz na procent rabatu, patrz na liczbę godzin swojej pracy za tę kwotę.']
-        ],
-        noiseTitle: 'Szum brązowy — reset przebodźcowania',
-        noiseDesc: 'Głęboki, spokojny szum generowany lokalnie w przeglądarce. Pomaga odciąć się od scrollowania sklepów.',
-        btnNoiseStart: '▶ Włącz szum + 15:00',
-        btnNoiseStop: '⏹ Zatrzymaj szum',
-        lblVol: 'Głośność:',
-        wrapTitle: 'Twoja Skarbonka & Wrapped',
-        wrapSub: 'Wszystko liczone lokalnie na telefonie — pobierz kartę na Stories / TikTok.',
-        btnDownload: '⬇ Pobierz kartę 9:16 (PNG)',
-        stat1: 'Uratowane pieniądze',
-        stat2: 'Odzyskany czas życia',
-        stat3: 'Powstrzymane impulsy',
-        stat4: 'Główny wyzwalacz',
-        coffeeTitle: 'Pauza48 uratowała Ci już trochę gotówki?',
-        coffeeSub: 'Aplikacja nie ma reklam. Możesz wesprzeć autora kawą przez BLIK (0% prowizji Naffy).',
-        coffeeBtn: '☕ Postaw kawę',
-        lblHistory: 'Ostatnie decyzje',
-        btnClear: 'Wyczyść dane',
-        clearConfirm: 'Usunąć wszystkie lokalne dane z tego urządzenia?',
-        historyEmpty: 'Brak wpisów. Użyj Hamulca lub Zamrażarki, aby zobaczyć pierwsze oszczędności.',
-        pwBadge: 'Pauza48 Pro · Bez subskrypcji',
-        pwTitle: 'Pełny dostęp na zawsze',
-        pwItems: [
-          '✓ Bezlimitowa Zamrażarka 48h (w darmowej max 3 rzeczy)',
-          '✓ Baza pułapek Allegro / Temu / Zalando + PDF-przewodnik',
-          '✓ Generator szumu brązowego na przebodźcowanie',
-          '✓ Jednorazowa płatność BLIK na Naffy.io — zero abonamentu'
-        ],
-        pwPriceSub: 'Jednorazowo · Dostęp na zawsze',
+        btnBought: 'Kupiłem',
+        calmTitle: '🔥 Szybki reset (gdy zły dzień lub stres)',
+        ragePh: 'Wyrzuć z siebie wszystko, co Cię wkurzyło — tekst spłonie bez śladu...',
+        btnBurn: '🔥 Spal tekst',
+        rageDone: '✓ Spalone. Zrób głęboki wdech.',
+        noiseStart: '🎧 Włącz szum brązowy',
+        noiseStop: '⏹ Wyłącz szum',
+        wrapTitle: '📊 Podsumowanie miesiąca (9:16 PNG)',
+        wrapSub: 'Pobierz kartę ze swoim bilansem i nastrojem',
+        btnDownload: '⬇ Pobierz PNG',
+        bkTitle: 'Kopia zapasowa (Local-First)',
+        bkDesc: 'Twoje dane są tylko na tym telefonie. Pobierz plik kopii, aby nie stracić rocznej historii.',
+        btnExport: '⬇ Pobierz kopię (.json)',
+        lblImport: '⬆ Wgraj kopię (.json)',
+        pwBadge: 'LifeShift Pro · Bez abonamentu',
+        pwTitle: 'Pełna wersja na zawsze',
+        pwItems: ['✓ Nielimitowane cele i Zamrażarka 48h', '✓ Pełna historia wszystkich miesięcy', '✓ Jednorazowa płatność BLIK na Naffy.io'],
+        pwPriceSub: 'Jednorazowo · Na zawsze',
         pwCta: 'Kup przez BLIK na Naffy.io →',
-        pwCodeLbl: 'Masz już kod z maila / PDF od Naffy? Wpisz poniżej:',
-        btnApplyCode: 'Aktywuj',
-        codeOk: '✓ Pakiet Pro aktywowany na zawsze!',
-        codeErr: 'Nieprawidłowy kod. Sprawdź wiadomość z Naffy.',
-        pwDisclaimer: 'Narzędzie służy do samorefleksji i higieny nawyków zakupowych. Nie stanowi porady finansowej ani medycznej.',
-        cardHeader: 'PAUZA48 · MÓJ BILANS',
-        cardTitle1: 'Odzyskane',
-        cardTitle2: 'pieniądze',
-        cardK1: 'URATOWANE PIENIĄDZE',
-        cardK2: 'ODZYSKANY CZAS ŻYCIA',
-        cardK3: 'POWSTRZYMANE IMPULSY',
-        cardK4: 'GŁÓWNY WYZWALACZ',
-        cardFooter: 'Bez reklam · 100% prywatności · pauza48'
+        btnApply: 'Aktywuj',
+        codeOk: '✓ Pro aktywowane!',
+        codeErr: 'Nieprawidłowy kod.'
       },
       ua: {
         langBtn: 'PL',
-        privacy: 'Local-First · дані лише у вас',
-        proBtn: 'Pro · 39 zł',
-        proActive: '✓ Pro активний',
-        navBrake: '🛑 Стоп-кран',
-        navFreezer: '❄️ Морозилка',
-        navCalm: '🧭 Антистрес',
-        navWrapped: '📊 Скарбничка',
-        brakeTitle: 'Перш ніж натиснути «Купити»',
-        brakeSub: 'Переведіть спонтанне бажання в години свого життя і заморозьте його на 48 годин.',
-        lblItem: 'Що хочеться купити?',
-        itemPlaceholder: 'Напр. кросівки на Zalando / гаджет з Temu',
-        lblPrice: 'Ціна (zł)',
-        lblRate: 'Ваш дохід за 1 год (zł)',
-        lblHoursCost: 'Ця покупка коштує вам:',
-        hoursUnit: 'год. життя',
-        impQuestion: 'Питання на паузу: ви купуєте саму річ чи швидкий дофамін на 15 хвилин?',
-        lblTrigger: 'Що ви зараз відчуваєте? (Ваш тригер):',
-        triggers: ['Нудьга', 'Стрес / напруга', 'Знижка / FOMO', 'Втома', 'Злість', 'Нагорода собі'],
-        btnFreeze: '❄️ Заморозити на 48 годин',
-        btnSkipNow: '✓ Відмовитись зараз (+ у скарбничку)',
-        frzLimitHit: 'Безкоштовний ліміт Морозилки (3 речі) вичерпано. Відкрийте Pro (39 zł назавжди) або закрийте стару річ.',
-        frzAdded: '❄️ Заморожено на 48 год! Поверніться через 2 дні — у 80% випадків бажання зникає.',
-        savedNow: (p) => `✓ Чудово! +${p} zł додано до вашої скарбнички.`,
-        frzTitle: 'Морозилка на 48 год',
-        frzSub: 'Речі, яким ви дали час охолонути. Коли мине 48 год — прийміть рішення з холодною головою.',
-        frzEmpty: 'Морозилка порожня. Додайте першу покупку у вкладці Стоп-кран.',
-        frzReady: 'Минуло 48 год! Все ще хочете це купити?',
-        frzLeft: 'Залишилось:',
+        navProfile: '👤 Профіль',
+        navShifts: '📅 Зміни',
+        navMoney: '💸 Витрати',
+        navBrake: '🛑 Пауза 48г',
+        curBal: 'Твій поточний баланс',
+        dailyLim: 'Безпечний ліміт / день',
+        stStart: 'Старт міс.',
+        stEarned: 'Зароблено',
+        stSpent: 'Витрачено',
+        goalRemNone: 'Додай ціль на рік у вкладці Витрати, щоб бачити, скільки відкладати щомісяця.',
+        goalRemOk: (m) => `🎯 План на цілі цього місяця: відкласти <strong>${m} zł</strong>. Баланс у нормі.`,
+        goalRemWarn: (m, b) => `⚠️ Увага! На річні цілі потрібно <strong>${m} zł</strong> цього місяця, а баланс лише <strong>${b} zł</strong>. Пригальмуй витрати!`,
+        moodTitle: 'Як минув твій день?',
+        moodMonthLbl: 'Емоційний фон за місяць:',
+        moodEmpty: 'Відмічай настрій наприкінці дня, щоб бачити свій стан за місяць.',
+        moodLow: '⚠️ Багато важких днів цього місяця. Пора видихнути — зазирни в Паузу 48г (Кімната люті / Шум).',
+        moodMid: '⚖️ Стабільний місяць, але бувають спади. Стережися покупок від втоми.',
+        moodHigh: '✨ Чудовий настрій цього місяця! Так тримати.',
+        charTitle: 'Твій Профіль (Персонаж)',
+        editBtn: 'Редагувати / Сховати',
+        cName: 'Імʼя',
+        cAge: 'Вік',
+        cRate: 'Ставка / год (zł)',
+        cStart: 'Баланс на початок міс. (zł)',
+        saveChar: 'Зберегти профіль',
+        weekdays: ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд'],
+        shiftEdTitle: (d) => `Зміна: ${d}`,
+        delShift: 'Видалити',
+        dayOff: 'Вихідний (0г)',
+        shHours: 'Години',
+        shRate: 'Ставка (zł/г)',
+        shBonus: 'Премія (zł)',
+        saveShift: 'Зберегти день',
+        expTitle: 'Додати витрату',
+        expAmtPh: 'Сума (zł)',
+        expNotePh: 'Опис (напр. продукти, бензин)',
+        addExpBtn: '+ Додати витрату',
+        expChartTitle: 'Куди йдуть гроші (цей місяць)',
+        expEmpty: 'У цьому місяці ще немає витрат.',
+        goalsTitle: '🎯 Цілі на рік',
+        goalsSub: 'Заповни, що хочеш купити і на який місяць — порахуємо, скільки відкладати щомісяця.',
+        goalPresets: ['🏖️ Відпочинок', '🚗 Авто', '🏠 Житло', '💻 Техніка'],
+        gTitlePh: 'Назва цілі (напр. Відпустка влітку)',
+        gTarget: 'Потрібна сума (zł)',
+        gSaved: 'Вже відкладено (zł)',
+        gMonth: 'Запланований місяць',
+        addGoalBtn: '+ Додати ціль',
+        gPerMonth: (m) => `${m} zł / міс.`,
+        gAdd100: '+100 zł',
+        brkTitle: '🛑 Калькулятор покупок у годинах життя',
+        brkSub: 'Бере твою ставку з профілю та показує вплив на річні цілі.',
+        brkNamePh: 'Що хочеться купити?',
+        brkHoursLbl: 'Ця річ коштує тобі:',
+        hrsUnit: 'год. роботи',
+        brkGoalImpact: (pct) => pct > 0 ? `Це ${pct}% від суми, яку потрібно відкласти на цілі цього місяця.` : 'Подумай, чи справді це потрібно зараз.',
+        btnFreeze: '❄️ Заморозити на 48г',
+        btnSkip: '✓ Відмовитись (+ у скарбничку)',
+        frzTitle: '❄️ Морозилка на 48 год',
+        frzEmpty: 'Поки немає заморожених покупок.',
+        frzSaved: (s) => `Врятовано: ${s} zł`,
         btnResisted: 'Передумав (+zł)',
-        btnBought: 'Все ж купив',
-        pillCompass: '🧭 Компас 2D',
-        pillRage: '🔥 Кімната люті',
-        pillTraps: '🛒 Пастки магазинів',
-        pillNoise: '🎧 Браунівський шум',
-        cmpTitle: 'Компас емоцій — що ви хочете «заїсти» шопінгом?',
-        cmpSub: 'Торкніться точки на карті. Точна назва емоції знижує бажання імпульсивної покупки.',
-        axisTop: 'Висока напруга',
-        axisBottom: 'Спад енергії',
-        axisLeft: 'Важко',
-        axisRight: 'Легко',
-        zones: {
-          tl: { t: 'Висока напруга (Стрес / Злість / FOMO)', a: 'Мозок шукає швидкої розрядки. Перш ніж відкривати Allegro чи Temu, спаліть злість у Кімнаті люті або відкладіть телефон на 10 хвилин.' },
-          bl: { t: 'Низька енергія (Втома / Нудьга / Сум)', a: 'Вечірні покупки від втоми — найчастіша дофамінова пастка. Заморозьте товар на 48 год — зранку емоція спаде.' },
-          tr: { t: 'Висока енергія (Ейфорія / Драйв)', a: 'Гарний настрій теж провокує витрати («я заслужив!»). Не перетворюйте радість автоматично на списання BLIK.' },
-          br: { t: 'Спокій і рівновага', a: 'Найкращий стан для зважених рішень. Якщо в Морозилці щось чекає понад 48 год — зараз оцініть це тверезо.' }
-        },
-        rageTitle: 'Цифрова кімната люті',
-        rageDesc: 'Виплесніть стрес без цензури замість витрачати гроші на втіху. Текст згорить без сліду.',
-        ragePh: 'Напишіть усе, що вас сьогодні бісить...',
-        btnBurn: 'Спалити і видихнути',
-        rageDone: '✓ Текст знищено. Зробіть 3 глибокі вдихи — гаманець у безпеці.',
-        trapsTitle: '12 пасток Allegro, Temu та Zalando',
-        trapsDesc: 'Короткий розбір маніпуляцій маркетплейсів і швидкий антидот для вашого бюджету.',
-        lockTitle: 'Доступно в пакеті Pro (39 zł назавжди)',
-        lockDesc: 'Відкриває безлімітну Морозилку, розбір пасток магазинів, Браунівський шум та PDF-гайд.',
-        btnUnlock: 'Відкрити Pro або ввести код',
-        trapsList: [
-          ['Фейкові таймери «Знижка зникне через 04:59»', 'Відкрийте сторінку в режимі інкогніто — таймер зазвичай запускається знову.'],
-          ['Безкоштовна доставка від 45 zł (Smart)', 'Докидати непотріб на 25 zł, щоб зекономити 10 zł на доставці — це мінус 15 zł.'],
-          ['Колесо фортуни та купони на Temu', 'Купон «-200 zł» змушує витратити 600 zł на речі, які ви не планували.'],
-          ['«Залишилось 2 штуки на складі»', 'Класичний тригер FOMO. Якщо розкуплять — за тиждень зʼявиться такий самий товар.'],
-          ['Відкладені платежі (PayPo / Klarna)', 'Обманюють мозок, ніби товар «безкоштовний». Завжди вводьте повну ціну у Стоп-кран.'],
-          ['Закреслена «стара ціна»', 'Не дивіться на відсоток знижки — дивіться на кількість годин вашої роботи за цю суму.']
-        ],
-        noiseTitle: 'Браунівський шум — перезавантаження',
-        noiseDesc: 'Глибокий спокійний шум, що генерується прямо в браузері. Допомагає перемкнутись від скролінгу магазинів.',
-        btnNoiseStart: '▶ Увімкнути шум + 15:00',
-        btnNoiseStop: '⏹ Зупинити шум',
-        lblVol: 'Гучність:',
-        wrapTitle: 'Ваша Скарбничка & Wrapped',
-        wrapSub: 'Все рахується локально на телефоні — завантажте картку для Stories / TikTok.',
-        btnDownload: '⬇ Завантажити картку 9:16 (PNG)',
-        stat1: 'Врятовані гроші',
-        stat2: 'Збережений час життя',
-        stat3: 'Зупинені імпульси',
-        stat4: 'Головний тригер',
-        coffeeTitle: 'Pauza48 вже врятувала вам гроші?',
-        coffeeSub: 'У додатку немає реклами. Можете пригостити автора кавою через BLIK (0% комісії Naffy).',
-        coffeeBtn: '☕ Пригостити кавою',
-        lblHistory: 'Останні рішення',
-        btnClear: 'Очистити дані',
-        clearConfirm: 'Видалити всі локальні дані з цього пристрою?',
-        historyEmpty: 'Поки порожньо. Скористайтеся Стоп-краном або Морозилкою, щоб побачити перші заощадження.',
-        pwBadge: 'Pauza48 Pro · Без підписок',
-        pwTitle: 'Повний доступ назавжди',
-        pwItems: [
-          '✓ Безлімітна Морозилка 48 год (у безкоштовній до 3 речей)',
-          '✓ Розбір пасток Allegro / Temu / Zalando + PDF-гайд',
-          '✓ Генератор браунівського шуму від перевантаження',
-          '✓ Разова оплата BLIK на Naffy.io — жодних автосписань'
-        ],
-        pwPriceSub: 'Разово · Доступ назавжди',
+        btnBought: 'Купив',
+        calmTitle: '🔥 Швидке перезавантаження (при стресі)',
+        ragePh: 'Виплесни все, що сьогодні бісить — текст згорить без сліду...',
+        btnBurn: '🔥 Спалити текст',
+        rageDone: '✓ Знищено. Зроби глибокий вдих.',
+        noiseStart: '🎧 Увімкнути шум',
+        noiseStop: '⏹ Вимкнути шум',
+        wrapTitle: '📊 Підсумок місяця (9:16 PNG)',
+        wrapSub: 'Завантаж картку зі своїм балансом і настроєм',
+        btnDownload: '⬇ Завантажити PNG',
+        bkTitle: 'Резервна копія (Local-First)',
+        bkDesc: 'Твої дані зберігаються лише на цьому телефоні. Завантаж копію, щоб не втратити історію за рік.',
+        btnExport: '⬇ Завантажити копію (.json)',
+        lblImport: '⬆ Завантажити з файлу (.json)',
+        pwBadge: 'LifeShift Pro · Без підписок',
+        pwTitle: 'Повна версія назавжди',
+        pwItems: ['✓ Безлімітні цілі та Морозилка 48г', '✓ Повна історія всіх місяців', '✓ Разова оплата BLIK на Naffy.io'],
+        pwPriceSub: 'Разово · Назавжди',
         pwCta: 'Оплатити BLIK на Naffy.io →',
-        pwCodeLbl: 'Вже купили на Naffy? Введіть код із листа / PDF:',
-        btnApplyCode: 'Активувати',
-        codeOk: '✓ Пакет Pro активовано назавжди!',
-        codeErr: 'Код не знайдено. Перевірте лист від Naffy.',
-        pwDisclaimer: 'Інструмент призначений для саморефлексії та гігієни покупок. Не є фінансовою чи медичною порадою.',
-        cardHeader: 'PAUZA48 · МІЙ БАЛАНС',
-        cardTitle1: 'Врятовані',
-        cardTitle2: 'гроші',
-        cardK1: 'ВРЯТОВАНІ ГРОШІ',
-        cardK2: 'ЗБЕРЕЖЕНИЙ ЧАС ЖИТТЯ',
-        cardK3: 'ЗУПИНЕНІ ІМПУЛЬСИ',
-        cardK4: 'ГОЛОВНИЙ ТРИГЕР',
-        cardFooter: 'Без реклами · 100% приватність · pauza48'
+        btnApply: 'Активувати',
+        codeOk: '✓ Pro активовано!',
+        codeErr: 'Код не знайдено.'
       }
     };
+
+    function todayISO() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) return JSON.parse(raw);
       } catch (e) {}
-      return { lang: 'pl', isPro: false, hourlyRate: 40, freezer: [], logs: [] };
+      return {
+        lang: 'pl',
+        isPro: false,
+        profile: { name: 'Andrii', age: 32, rate: 35, startBalance: 2000 },
+        shifts: {}, // 'YYYY-MM-DD': { hours, rate, bonus }
+        expenses: [], // { id, date, cat, amount, note }
+        goals: [], // { id, title, target, saved, month }
+        moods: {}, // 'YYYY-MM-DD': 1..5
+        freezer: [], // { id, name, price, hours, unlockAt }
+        savedByBrake: 0
+      };
     }
+
+    let state = loadState();
+    const now = new Date();
+    let calYear = now.getFullYear();
+    let calMonth = now.getMonth(); // 0-11
+    let selectedDate = todayISO();
+    let selectedExpCat = 'food';
+    let audioCtx = null, noiseNode = null, isNoisePlaying = false;
 
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      renderProUI();
-      renderFreezer();
-      renderWrapped();
+      renderAll();
     }
 
-    function applyLang() {
-      const t = I18N[state.lang];
-      document.documentElement.lang = state.lang;
-      document.getElementById('lang-toggle').textContent = t.langBtn;
-      document.getElementById('badge-privacy').textContent = t.privacy;
-      document.getElementById('nav-brake').textContent = t.navBrake;
-      document.getElementById('nav-freezer').textContent = t.navFreezer;
-      document.getElementById('nav-calm').textContent = t.navCalm;
-      document.getElementById('nav-wrapped').textContent = t.navWrapped;
+    function currentMonthPrefix() {
+      return `${calYear}-${String(calMonth + 1).padStart(2, '0')}`;
+    }
 
-      document.getElementById('brake-title').textContent = t.brakeTitle;
-      document.getElementById('brake-sub').textContent = t.brakeSub;
-      document.getElementById('lbl-item').textContent = t.lblItem;
-      document.getElementById('imp-name').placeholder = t.itemPlaceholder;
-      document.getElementById('lbl-price').textContent = t.lblPrice;
-      document.getElementById('lbl-rate').textContent = t.lblRate;
-      document.getElementById('lbl-hours-cost').textContent = t.lblHoursCost;
-      document.getElementById('imp-question').textContent = t.impQuestion;
-      document.getElementById('lbl-trigger').textContent = t.lblTrigger;
-      document.getElementById('btn-freeze').textContent = t.btnFreeze;
-      document.getElementById('btn-skip-now').textContent = t.btnSkipNow;
+    function getMonthMetrics(ymPrefix) {
+      let earned = 0, totalHours = 0;
+      Object.entries(state.shifts).forEach(([date, sh]) => {
+        if (date.startsWith(ymPrefix)) {
+          totalHours += Number(sh.hours) || 0;
+          earned += (Number(sh.hours) || 0) * (Number(sh.rate) || 0) + (Number(sh.bonus) || 0);
+        }
+      });
+      let spent = 0;
+      const byCat = {};
+      state.expenses.forEach(e => {
+        if (e.date.startsWith(ymPrefix)) {
+          spent += Number(e.amount) || 0;
+          byCat[e.cat] = (byCat[e.cat] || 0) + (Number(e.amount) || 0);
+        }
+      });
+      const start = Number(state.profile.startBalance) || 0;
+      const balance = Math.round(start + earned - spent);
 
-      const tc = document.getElementById('trigger-chips');
-      tc.innerHTML = '';
-      t.triggers.forEach((tr, idx) => {
-        const b = document.createElement('button');
-        b.className = 'px-3 py-1.5 rounded-xl text-xs font-medium border transition ' +
-          (idx === selectedTriggerIdx ? 'bg-indigo-600 text-white border-indigo-400' : 'bg-slate-900 text-slate-300 border-slate-700');
-        b.textContent = tr;
-        b.onclick = () => { selectedTriggerIdx = idx; applyLang(); };
-        tc.appendChild(b);
+      // Monthly goal requirement
+      let monthlyGoalNeed = 0;
+      const curY = Number(ymPrefix.slice(0, 4)), curM = Number(ymPrefix.slice(5, 7));
+      state.goals.forEach(g => {
+        const rem = Math.max(0, (Number(g.target) || 0) - (Number(g.saved) || 0));
+        if (rem <= 0) return;
+        const gy = Number((g.month || '2027-12').slice(0, 4));
+        const gm = Number((g.month || '2027-12').slice(5, 7));
+        const monthsLeft = Math.max(1, (gy - curY) * 12 + (gm - curM) + 1);
+        monthlyGoalNeed += Math.ceil(rem / monthsLeft);
       });
 
-      document.getElementById('frz-title').textContent = t.frzTitle;
-      document.getElementById('frz-sub').textContent = t.frzSub;
+      const daysInMonth = new Date(curY, curM, 0).getDate();
+      const todayDay = (now.getFullYear() === curY && (now.getMonth() + 1) === curM) ? now.getDate() : 1;
+      const daysLeft = Math.max(1, daysInMonth - todayDay + 1);
+      const dailyLimit = Math.max(0, Math.floor((balance - monthlyGoalNeed) / daysLeft));
 
-      document.getElementById('pill-compass').textContent = t.pillCompass;
-      document.getElementById('pill-rage').textContent = t.pillRage;
-      document.getElementById('pill-traps').innerHTML = t.pillTraps + (state.isPro ? '' : ' <span class="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-indigo-500/30 text-indigo-200">PRO</span>');
-      document.getElementById('pill-noise').innerHTML = t.pillNoise + (state.isPro ? '' : ' <span class="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-indigo-500/30 text-indigo-200">PRO</span>');
+      return { start, earned: Math.round(earned), totalHours, spent: Math.round(spent), balance, monthlyGoalNeed, dailyLimit, byCat };
+    }
 
-      document.getElementById('cmp-title').textContent = t.cmpTitle;
-      document.getElementById('cmp-sub').textContent = t.cmpSub;
-      document.getElementById('axis-top').textContent = t.axisTop;
-      document.getElementById('axis-bottom').textContent = t.axisBottom;
-      document.getElementById('axis-left').textContent = t.axisLeft;
-      document.getElementById('axis-right').textContent = t.axisRight;
+    function renderAll() {
+      const t = I18N[state.lang];
+      document.documentElement.lang = state.lang;
+      const realYM = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      const m = getMonthMetrics(realYM);
 
-      document.getElementById('rage-title').textContent = t.rageTitle;
-      document.getElementById('rage-desc').textContent = t.rageDesc;
-      document.getElementById('rage-input').placeholder = t.ragePh;
-      document.getElementById('btn-burn').textContent = t.btnBurn;
+      // Header
+      const initials = (state.profile.name || 'LS').slice(0, 2).toUpperCase();
+      document.getElementById('avatar-badge').textContent = initials;
+      document.getElementById('hdr-name').textContent = `${state.profile.name || 'Profil'}${state.profile.age ? ' · ' + state.profile.age : ''}`;
+      const hdrBal = document.getElementById('hdr-balance-row');
+      hdrBal.textContent = `${m.balance.toLocaleString()} zł`;
+      hdrBal.className = 'text-xs font-bold leading-tight mt-0.5 ' + (m.balance >= m.monthlyGoalNeed ? 'text-emerald-400' : 'text-rose-400');
 
-      document.getElementById('traps-title').textContent = t.trapsTitle;
-      document.getElementById('traps-desc').textContent = t.trapsDesc;
-      document.getElementById('traps-lock-title').textContent = t.lockTitle;
-      document.getElementById('traps-lock-desc').textContent = t.lockDesc;
-      document.getElementById('btn-unlock-traps').textContent = t.btnUnlock;
-      document.getElementById('traps-content').innerHTML = t.trapsList.map(([h, d], i) => `
-        <div class="rounded-2xl bg-slate-950/80 border border-slate-800 p-3.5">
-          <div class="text-xs font-bold text-amber-300">${i + 1}. ${h}</div>
-          <div class="text-xs text-slate-300 mt-1">${d}</div>
-        </div>
-      `).join('');
+      document.getElementById('lang-toggle').textContent = t.langBtn;
+      document.getElementById('btn-pro-header').textContent = state.isPro ? '✓ Pro' : 'Pro · 39 zł';
 
-      document.getElementById('noise-title').textContent = t.noiseTitle;
-      document.getElementById('noise-desc').textContent = t.noiseDesc;
-      document.getElementById('noise-lock-title').textContent = t.lockTitle;
-      document.getElementById('noise-lock-desc').textContent = t.lockDesc;
-      document.getElementById('btn-unlock-noise').textContent = t.btnUnlock;
-      document.getElementById('btn-noise-toggle').textContent = isNoisePlaying ? t.btnNoiseStop : t.btnNoiseStart;
-      document.getElementById('lbl-vol').textContent = t.lblVol;
+      // Tabs
+      document.getElementById('nav-profile').textContent = t.navProfile;
+      document.getElementById('nav-shifts').textContent = t.navShifts;
+      document.getElementById('nav-money').textContent = t.navMoney;
+      document.getElementById('nav-brake').textContent = t.navBrake;
 
-      document.getElementById('wrap-title').textContent = t.wrapTitle;
-      document.getElementById('wrap-sub').textContent = t.wrapSub;
-      document.getElementById('btn-download-card').textContent = t.btnDownload;
-      document.getElementById('stat-lbl-1').textContent = t.stat1;
-      document.getElementById('stat-lbl-2').textContent = t.stat2;
-      document.getElementById('stat-lbl-3').textContent = t.stat3;
-      document.getElementById('stat-lbl-4').textContent = t.stat4;
-      document.getElementById('coffee-title').textContent = t.coffeeTitle;
-      document.getElementById('coffee-sub').textContent = t.coffeeSub;
-      document.getElementById('naffy-coffee-link').textContent = t.coffeeBtn;
-      document.getElementById('lbl-history').textContent = t.lblHistory;
-      document.getElementById('btn-clear-data').textContent = t.btnClear;
+      // Dashboard
+      document.getElementById('lbl-cur-balance').textContent = t.curBal;
+      document.getElementById('dash-balance').textContent = `${m.balance.toLocaleString()} zł`;
+      document.getElementById('lbl-daily-limit').textContent = t.dailyLim;
+      document.getElementById('dash-daily-limit').textContent = `${m.dailyLimit} zł`;
+      document.getElementById('lbl-stat-start').textContent = t.stStart;
+      document.getElementById('dash-start').textContent = `${m.start} zł`;
+      document.getElementById('lbl-stat-earned').textContent = t.stEarned;
+      document.getElementById('dash-earned').textContent = `+${m.earned} zł`;
+      document.getElementById('lbl-stat-spent').textContent = t.stSpent;
+      document.getElementById('dash-spent').textContent = `-${m.spent} zł`;
+
+      const remBox = document.getElementById('goal-reminder-box');
+      if (m.monthlyGoalNeed === 0) {
+        remBox.className = 'rounded-2xl p-3.5 text-xs leading-relaxed border bg-slate-900/80 border-slate-700 text-slate-300';
+        remBox.innerHTML = t.goalRemNone;
+      } else if (m.balance >= m.monthlyGoalNeed) {
+        remBox.className = 'rounded-2xl p-3.5 text-xs leading-relaxed border bg-emerald-500/10 border-emerald-500/30 text-emerald-200';
+        remBox.innerHTML = t.goalRemOk(m.monthlyGoalNeed.toLocaleString());
+      } else {
+        remBox.className = 'rounded-2xl p-3.5 text-xs leading-relaxed border bg-rose-500/15 border-rose-500/40 text-rose-200';
+        remBox.innerHTML = t.goalRemWarn(m.monthlyGoalNeed.toLocaleString(), m.balance.toLocaleString());
+      }
+
+      // Mood
+      renderMood(realYM);
+
+      // Character form labels
+      document.getElementById('char-title').textContent = t.charTitle;
+      document.getElementById('btn-toggle-char').textContent = t.editBtn;
+      document.getElementById('lbl-c-name').textContent = t.cName;
+      document.getElementById('lbl-c-age').textContent = t.cAge;
+      document.getElementById('lbl-c-rate').textContent = t.cRate;
+      document.getElementById('lbl-c-start').textContent = t.cStart;
+      document.getElementById('btn-save-char').textContent = t.saveChar;
+
+      // Shifts calendar
+      renderCalendar();
+
+      // Money & Goals
+      renderMoneyAndGoals(realYM, m);
+
+      // Brake & Freezer
+      renderBrakeAndFreezer(m);
+
+      // Modals text
+      document.getElementById('bk-title').textContent = t.bkTitle;
+      document.getElementById('bk-desc').textContent = t.bkDesc;
+      document.getElementById('btn-export-json').textContent = t.btnExport;
+      document.getElementById('lbl-import-json').textContent = t.lblImport;
 
       document.getElementById('pw-badge').textContent = t.pwBadge;
       document.getElementById('pw-title').textContent = t.pwTitle;
       document.getElementById('pw-list').innerHTML = t.pwItems.map(x => `<li>${x}</li>`).join('');
       document.getElementById('pw-price-sub').textContent = t.pwPriceSub;
       document.getElementById('pw-cta').textContent = t.pwCta;
-      document.getElementById('pw-code-lbl').textContent = t.pwCodeLbl;
-      document.getElementById('btn-apply-code').textContent = t.btnApplyCode;
-      document.getElementById('pw-disclaimer').textContent = t.pwDisclaimer;
-
-      recalcBrake();
-      renderProUI();
-      renderFreezer();
-      renderWrapped();
+      document.getElementById('btn-apply-code').textContent = t.btnApply;
     }
 
-    function switchTab(tab) {
-      ['brake', 'freezer', 'calm', 'wrapped'].forEach(id => {
-        document.getElementById('view-' + id).classList.toggle('hidden', id !== tab);
-      });
-      document.querySelectorAll('.tab-btn').forEach(b => {
-        const active = b.dataset.tab === tab;
-        b.classList.toggle('bg-slate-800', active);
-        b.classList.toggle('text-white', active);
-        b.classList.toggle('text-slate-400', !active);
-      });
-    }
-
-    function switchTool(tool) {
-      ['compass', 'rage', 'traps', 'noise'].forEach(id => {
-        document.getElementById('tool-' + id).classList.toggle('hidden', id !== tool);
-      });
-      document.querySelectorAll('.tool-pill').forEach(b => {
-        const active = b.dataset.tool === tool;
-        b.classList.toggle('ring-2', active);
-        b.classList.toggle('ring-indigo-400', active);
-      });
-    }
-
-    function recalcBrake() {
-      const price = Math.max(0, Number(document.getElementById('imp-price').value) || 0);
-      const rate = Math.max(1, Number(document.getElementById('imp-rate').value) || 1);
-      state.hourlyRate = rate;
-      const hours = (price / rate).toFixed(1);
-      document.getElementById('imp-hours-output').textContent = `${hours} ${I18N[state.lang].hoursUnit}`;
-    }
-
-    document.getElementById('btn-freeze').addEventListener('click', () => {
+    function renderMood(ym) {
       const t = I18N[state.lang];
-      const price = Math.max(0, Number(document.getElementById('imp-price').value) || 0);
-      if (price <= 0) return;
-      if (!state.isPro && state.freezer.length >= FREE_FREEZER_LIMIT) {
-        const fb = document.getElementById('brake-feedback');
-        fb.textContent = t.frzLimitHit;
-        fb.className = 'text-xs text-amber-300 font-medium';
-        openPaywall();
+      const td = todayISO();
+      const curMood = state.moods[td] || 0;
+      document.getElementById('mood-title').textContent = t.moodTitle;
+      document.getElementById('mood-today-badge').textContent = td;
+
+      const box = document.getElementById('mood-buttons');
+      box.innerHTML = MOODS.map(m => `
+        <button onclick="setTodayMood(${m.v})" class="py-2.5 rounded-2xl text-xl border transition ${curMood === m.v ? 'bg-indigo-600/40 border-indigo-400 scale-105' : 'bg-slate-950/80 border-slate-800 hover:border-slate-600'}">
+          ${m.icon}
+        </button>
+      `).join('');
+
+      const vals = Object.entries(state.moods).filter(([d]) => d.startsWith(ym)).map(([, v]) => v);
+      document.getElementById('mood-month-lbl').textContent = t.moodMonthLbl;
+      const bars = document.getElementById('mood-bars');
+      if (!vals.length) {
+        document.getElementById('mood-month-score').textContent = '—';
+        bars.innerHTML = '';
+        document.getElementById('mood-advice').textContent = t.moodEmpty;
         return;
       }
-      const name = document.getElementById('imp-name').value.trim() || (state.lang === 'pl' ? 'Impulsywny zakup' : 'Імпульсивна покупка');
-      const rate = Math.max(1, Number(document.getElementById('imp-rate').value) || 1);
-      state.freezer.unshift({
-        id: Date.now(),
-        name,
-        price,
-        hours: Number((price / rate).toFixed(1)),
-        trigger: t.triggers[selectedTriggerIdx],
-        unlockAt: Date.now() + 48 * 3600 * 1000
-      });
-      document.getElementById('imp-name').value = '';
-      const fb = document.getElementById('brake-feedback');
-      fb.textContent = t.frzAdded;
-      fb.className = 'text-xs text-cyan-300 font-medium';
-      saveState();
-    });
-
-    document.getElementById('btn-skip-now').addEventListener('click', () => {
-      const t = I18N[state.lang];
-      const price = Math.max(0, Number(document.getElementById('imp-price').value) || 0);
-      if (price <= 0) return;
-      const name = document.getElementById('imp-name').value.trim() || (state.lang === 'pl' ? 'Impulsywny zakup' : 'Імпульсивна покупка');
-      const rate = Math.max(1, Number(document.getElementById('imp-rate').value) || 1);
-      state.logs.unshift({
-        ts: new Date().toISOString(),
-        name,
-        savedPln: price,
-        hours: Number((price / rate).toFixed(1)),
-        trigger: t.triggers[selectedTriggerIdx]
-      });
-      document.getElementById('imp-name').value = '';
-      const fb = document.getElementById('brake-feedback');
-      fb.textContent = t.savedNow(price);
-      fb.className = 'text-xs text-emerald-400 font-medium';
-      saveState();
-    });
-
-    function formatCountdown(ms) {
-      if (ms <= 0) return '00:00:00';
-      const s = Math.floor(ms / 1000);
-      const h = String(Math.floor(s / 3600)).padStart(2, '0');
-      const m = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
-      const sec = String(s % 60).padStart(2, '0');
-      return `${h}:${m}:${sec}`;
+      const avg = (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1);
+      document.getElementById('mood-month-score').textContent = `${avg} / 5.0 (${vals.length} d.)`;
+      bars.innerHTML = MOODS.map(m => {
+        const cnt = vals.filter(v => v === m.v).length;
+        const pct = (cnt / vals.length) * 100;
+        return pct > 0 ? `<div style="width:${pct}%; background:${m.color}"></div>` : '';
+      }).join('');
+      document.getElementById('mood-advice').textContent = avg < 2.8 ? t.moodLow : (avg < 3.8 ? t.moodMid : t.moodHigh);
     }
 
-    function renderFreezer() {
-      const t = I18N[state.lang];
-      document.getElementById('frz-limit-badge').textContent = state.isPro
-        ? `${state.freezer.length} / ∞`
-        : `${state.freezer.length} / ${FREE_FREEZER_LIMIT}`;
+    window.setTodayMood = function(val) {
+      state.moods[todayISO()] = val;
+      saveState();
+    };
 
-      const box = document.getElementById('freezer-list');
-      if (!state.freezer.length) {
-        box.innerHTML = `<div class="text-xs text-slate-500 py-4 text-center">${t.frzEmpty}</div>`;
-        return;
+    // ====== CALENDAR & SHIFTS ======
+    function renderCalendar() {
+      const t = I18N[state.lang];
+      const locale = state.lang === 'pl' ? 'pl-PL' : 'uk-UA';
+      const monthName = new Date(calYear, calMonth, 1).toLocaleDateString(locale, { month: 'long', year: 'numeric' });
+      document.getElementById('cal-month-title').textContent = monthName;
+
+      const ym = currentMonthPrefix();
+      const cm = getMonthMetrics(ym);
+      document.getElementById('cal-month-summary').textContent = `${cm.totalHours} h · +${cm.earned.toLocaleString()} zł`;
+
+      document.getElementById('cal-weekdays').innerHTML = t.weekdays.map(w => `<div>${w}</div>`).join('');
+
+      const firstDay = (new Date(calYear, calMonth, 1).getDay() + 6) % 7; // Mon=0
+      const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+      const grid = document.getElementById('cal-grid');
+      let html = '';
+      for (let i = 0; i < firstDay; i++) html += `<div></div>`;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const iso = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const sh = state.shifts[iso];
+        const isSel = iso === selectedDate;
+        const hasWork = sh && (sh.hours > 0 || sh.bonus > 0);
+        html += `
+          <button onclick="selectCalDay('${iso}')" class="rounded-xl p-1.5 text-center border transition flex flex-col items-center justify-center min-h-[46px] ${
+            isSel ? 'bg-indigo-600/40 border-indigo-400' : (hasWork ? 'bg-emerald-500/15 border-emerald-500/30' : 'bg-slate-950/70 border-slate-800/80')
+          }">
+            <span class="text-xs font-bold ${isSel ? 'text-white' : 'text-slate-200'}">${d}</span>
+            ${hasWork ? `<span class="text-[9px] text-emerald-300 font-semibold">${sh.hours}h</span>` : `<span class="text-[9px] text-slate-600">·</span>`}
+          </button>`;
       }
-      box.innerHTML = state.freezer.map(item => {
-        const rem = item.unlockAt - Date.now();
-        const status = rem <= 0
-          ? `<span class="text-emerald-400 font-semibold">${t.frzReady}</span>`
-          : `<span class="text-cyan-300 font-mono">${t.frzLeft} ${formatCountdown(rem)}</span>`;
-        return `
-          <div class="rounded-2xl bg-slate-950/90 border border-slate-800 p-4 space-y-3">
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <div class="text-sm font-bold text-white">${item.name}</div>
-                <div class="text-xs text-slate-400 mt-0.5">${item.price} zł · ${item.hours} h · ${item.trigger}</div>
+      grid.innerHTML = html;
+
+      // Editor labels
+      document.getElementById('shift-ed-title').textContent = t.shiftEdTitle(selectedDate);
+      document.getElementById('btn-del-shift').textContent = t.delShift;
+      document.getElementById('btn-del-shift').classList.toggle('hidden', !state.shifts[selectedDate]);
+      document.getElementById('btn-dayoff').textContent = t.dayOff;
+      document.getElementById('lbl-sh-hours').textContent = t.shHours;
+      document.getElementById('lbl-sh-rate').textContent = t.shRate;
+      document.getElementById('lbl-sh-bonus').textContent = t.shBonus;
+      document.getElementById('btn-save-shift').textContent = t.saveShift;
+      updateShiftPreview();
+    }
+
+    window.selectCalDay = function(iso) {
+      selectedDate = iso;
+      const sh = state.shifts[iso];
+      document.getElementById('sh-hours').value = sh ? sh.hours : 8;
+      document.getElementById('sh-rate').value = sh ? sh.rate : (state.profile.rate || 35);
+      document.getElementById('sh-bonus').value = sh ? (sh.bonus || 0) : 0;
+      renderCalendar();
+    };
+
+    function updateShiftPreview() {
+      const h = Number(document.getElementById('sh-hours').value) || 0;
+      const r = Number(document.getElementById('sh-rate').value) || 0;
+      const b = Number(document.getElementById('sh-bonus').value) || 0;
+      document.getElementById('sh-preview').textContent = `= ${Math.round(h * r + b)} zł`;
+    }
+
+    // ====== EXPENSES & GOALS ======
+    function renderMoneyAndGoals(ym, m) {
+      const t = I18N[state.lang];
+      document.getElementById('exp-title').textContent = t.expTitle;
+      document.getElementById('exp-amount').placeholder = t.expAmtPh;
+      document.getElementById('exp-note').placeholder = t.expNotePh;
+      document.getElementById('btn-add-exp').textContent = t.addExpBtn;
+      document.getElementById('exp-chart-title').textContent = t.expChartTitle;
+      document.getElementById('exp-month-total').textContent = `${m.spent.toLocaleString()} zł`;
+
+      document.getElementById('exp-cat-grid').innerHTML = CATS.map(c => `
+        <button onclick="selectExpCat('${c.id}')" class="p-2 rounded-xl border text-center transition ${
+          selectedExpCat === c.id ? 'bg-rose-500/25 border-rose-400 text-white' : 'bg-slate-950/80 border-slate-800 text-slate-300'
+        }">
+          <div class="text-base leading-none">${c.icon}</div>
+          <div class="text-[10px] mt-1 truncate">${c[state.lang]}</div>
+        </button>
+      `).join('');
+
+      // Breakdown bars
+      const barsBox = document.getElementById('exp-bars');
+      const entries = Object.entries(m.byCat).sort((a, b) => b[1] - a[1]);
+      if (!entries.length) {
+        barsBox.innerHTML = `<div class="text-xs text-slate-500">${t.expEmpty}</div>`;
+      } else {
+        barsBox.innerHTML = entries.map(([cid, sum]) => {
+          const cat = CATS.find(c => c.id === cid) || CATS[0];
+          const pct = Math.round((sum / m.spent) * 100);
+          return `
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs">
+                <span>${cat.icon} ${cat[state.lang]}</span>
+                <span class="font-semibold">${Math.round(sum)} zł <span class="text-slate-500">(${pct}%)</span></span>
               </div>
-              <div class="text-xs text-right">${status}</div>
+              <div class="h-2 rounded-full bg-slate-800 overflow-hidden">
+                <div class="h-full rounded-full" style="width:${pct}%; background:${cat.color}"></div>
+              </div>
+            </div>`;
+        }).join('');
+      }
+
+      // Recent expenses
+      const recent = state.expenses.filter(e => e.date.startsWith(ym)).slice(0, 8);
+      document.getElementById('exp-list').innerHTML = recent.map(e => {
+        const cat = CATS.find(c => c.id === e.cat) || CATS[0];
+        return `
+          <div class="flex items-center justify-between text-xs py-1.5">
+            <div class="truncate pr-2">
+              <span class="mr-1">${cat.icon}</span>
+              <span class="text-slate-200">${e.note || cat[state.lang]}</span>
+              <span class="text-slate-500 ml-1">${e.date.slice(5)}</span>
             </div>
-            <div class="flex gap-2">
-              <button onclick="resolveFreeze(${item.id}, true)" class="flex-1 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white transition">${t.btnResisted}</button>
-              <button onclick="resolveFreeze(${item.id}, false)" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 transition">${t.btnBought}</button>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="font-bold text-rose-400">-${e.amount} zł</span>
+              <button onclick="delExpense(${e.id})" class="text-slate-600 hover:text-rose-400">✕</button>
             </div>
           </div>`;
       }).join('');
+
+      // Goals
+      document.getElementById('goals-title').textContent = t.goalsTitle;
+      document.getElementById('goals-sub').textContent = t.goalsSub;
+      document.getElementById('g-title').placeholder = t.gTitlePh;
+      document.getElementById('lbl-g-target').textContent = t.gTarget;
+      document.getElementById('lbl-g-saved').textContent = t.gSaved;
+      document.getElementById('lbl-g-month').textContent = t.gMonth;
+      document.getElementById('btn-add-goal').textContent = t.addGoalBtn;
+
+      document.getElementById('goal-presets').innerHTML = t.goalPresets.map(p => `
+        <button onclick="document.getElementById('g-title').value='${p}'" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-200">${p}</button>
+      `).join('');
+
+      const curY = now.getFullYear(), curM = now.getMonth() + 1;
+      const gBox = document.getElementById('goals-list');
+      if (!state.goals.length) {
+        gBox.innerHTML = '';
+      } else {
+        gBox.innerHTML = state.goals.map(g => {
+          const pct = Math.min(100, Math.round(((g.saved || 0) / Math.max(1, g.target)) * 100));
+          const rem = Math.max(0, g.target - (g.saved || 0));
+          const gy = Number((g.month || '2027-12').slice(0, 4));
+          const gm = Number((g.month || '2027-12').slice(5, 7));
+          const monthsLeft = Math.max(1, (gy - curY) * 12 + (gm - curM) + 1);
+          const perM = Math.ceil(rem / monthsLeft);
+          return `
+            <div class="rounded-2xl bg-slate-950/90 border border-slate-800 p-3.5 space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="text-sm font-bold text-white">${g.title}</div>
+                  <div class="text-[11px] text-slate-400">${g.saved} / ${g.target} zł · ${g.month}</div>
+                </div>
+                <div class="text-right">
+                  <div class="text-xs font-bold text-amber-300">${t.gPerMonth(perM)}</div>
+                  <div class="flex items-center gap-1.5 mt-1 justify-end">
+                    <button onclick="addGoalSaved(${g.id}, 100)" class="px-2 py-0.5 rounded bg-emerald-600/30 text-emerald-300 text-[10px] font-bold">${t.gAdd100}</button>
+                    <button onclick="delGoal(${g.id})" class="text-slate-600 hover:text-rose-400 text-xs">✕</button>
+                  </div>
+                </div>
+              </div>
+              <div class="h-2 rounded-full bg-slate-800 overflow-hidden">
+                <div class="h-full bg-amber-400 rounded-full" style="width:${pct}%"></div>
+              </div>
+            </div>`;
+        }).join('');
+      }
     }
 
-    window.resolveFreeze = function(id, saved) {
+    window.selectExpCat = (id) => { selectedExpCat = id; renderAll(); };
+    window.delExpense = (id) => { state.expenses = state.expenses.filter(x => x.id !== id); saveState(); };
+    window.delGoal = (id) => { state.goals = state.goals.filter(x => x.id !== id); saveState(); };
+    window.addGoalSaved = (id, amt) => {
+      const g = state.goals.find(x => x.id === id);
+      if (g) { g.saved = Math.min(g.target, (Number(g.saved) || 0) + amt); saveState(); }
+    };
+
+    // ====== 48H BRAKE & CALM ======
+    function renderBrakeAndFreezer(m) {
+      const t = I18N[state.lang];
+      document.getElementById('brk-title').textContent = t.brkTitle;
+      document.getElementById('brk-sub').textContent = t.brkSub;
+      document.getElementById('brk-name').placeholder = t.brkNamePh;
+      document.getElementById('brk-hours-lbl').textContent = t.brkHoursLbl;
+      document.getElementById('btn-freeze-48').textContent = t.btnFreeze;
+      document.getElementById('btn-skip-48').textContent = t.btnSkip;
+      document.getElementById('frz-title').textContent = t.frzTitle;
+      document.getElementById('frz-saved-total').textContent = t.frzSaved(state.savedByBrake || 0);
+      document.getElementById('calm-title').textContent = t.calmTitle;
+      document.getElementById('rage-input').placeholder = t.ragePh;
+      document.getElementById('btn-burn').textContent = t.btnBurn;
+      document.getElementById('btn-noise-toggle').textContent = isNoisePlaying ? t.noiseStop : t.noiseStart;
+      document.getElementById('wrap-title').textContent = t.wrapTitle;
+      document.getElementById('wrap-sub').textContent = t.wrapSub;
+      document.getElementById('btn-download-card').textContent = t.btnDownload;
+
+      recalcBrake(m);
+
+      const fBox = document.getElementById('freezer-list');
+      if (!state.freezer.length) {
+        fBox.innerHTML = `<div class="text-xs text-slate-500">${t.frzEmpty}</div>`;
+      } else {
+        fBox.innerHTML = state.freezer.map(item => {
+          const rem = Math.max(0, item.unlockAt - Date.now());
+          const hrs = Math.floor(rem / 3600000);
+          const mins = Math.floor((rem % 3600000) / 60000);
+          return `
+            <div class="rounded-2xl bg-slate-950/90 border border-slate-800 p-3.5 space-y-2.5">
+              <div class="flex justify-between items-start gap-2">
+                <div>
+                  <div class="text-sm font-bold text-white">${item.name}</div>
+                  <div class="text-xs text-slate-400">${item.price} zł · ${item.hours} h</div>
+                </div>
+                <span class="text-xs font-mono text-cyan-300">${rem > 0 ? `${hrs}h ${mins}m` : '48h ✓'}</span>
+              </div>
+              <div class="flex gap-2">
+                <button onclick="resolveFreeze(${item.id}, true)" class="flex-1 py-1.5 rounded-xl bg-emerald-600 text-xs font-bold text-white">${t.btnResisted}</button>
+                <button onclick="resolveFreeze(${item.id}, false)" class="px-3 py-1.5 rounded-xl bg-slate-800 text-xs text-slate-300">${t.btnBought}</button>
+              </div>
+            </div>`;
+        }).join('');
+      }
+    }
+
+    function recalcBrake(m) {
+      const t = I18N[state.lang];
+      const price = Math.max(0, Number(document.getElementById('brk-price').value) || 0);
+      const rate = Math.max(1, Number(state.profile.rate) || 35);
+      const hours = (price / rate).toFixed(1);
+      document.getElementById('brk-hours-out').textContent = `${hours} ${t.hrsUnit}`;
+      const metrics = m || getMonthMetrics(`${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`);
+      const pct = metrics.monthlyGoalNeed > 0 ? Math.round((price / metrics.monthlyGoalNeed) * 100) : 0;
+      document.getElementById('brk-goal-impact').textContent = t.brkGoalImpact(pct);
+    }
+
+    window.resolveFreeze = (id, saved) => {
       const idx = state.freezer.findIndex(x => x.id === id);
       if (idx === -1) return;
       const item = state.freezer[idx];
       state.freezer.splice(idx, 1);
-      if (saved) {
-        state.logs.unshift({
-          ts: new Date().toISOString(),
-          name: item.name,
-          savedPln: item.price,
-          hours: item.hours,
-          trigger: item.trigger
-        });
-      }
+      if (saved) state.savedByBrake = (state.savedByBrake || 0) + item.price;
       saveState();
     };
-    setInterval(() => { if (!document.getElementById('view-freezer').classList.contains('hidden')) renderFreezer(); }, 1000);
 
-    const pad = document.getElementById('compass-pad');
-    const dot = document.getElementById('compass-dot');
-    let dragging = false;
+    // ====== EVENTS ======
+    document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => {
+      const tab = b.dataset.tab;
+      ['profile', 'shifts', 'money', 'brake'].forEach(id => {
+        document.getElementById('view-' + id).classList.toggle('hidden', id !== tab);
+      });
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.classList.toggle('bg-slate-800', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('text-slate-400', !active);
+      });
+    }));
 
-    function pointCompass(cx, cy) {
-      const r = pad.getBoundingClientRect();
-      const x = Math.max(0, Math.min(1, (cx - r.left) / r.width));
-      const y = Math.max(0, Math.min(1, (cy - r.top) / r.height));
-      dot.style.left = (x * 100) + '%';
-      dot.style.top = (y * 100) + '%';
-      dot.classList.remove('hidden');
-      const key = (y < 0.5 ? 't' : 'b') + (x < 0.5 ? 'l' : 'r');
-      const z = I18N[state.lang].zones[key];
-      document.getElementById('compass-result').classList.remove('hidden');
-      document.getElementById('compass-zone-title').textContent = z.t;
-      document.getElementById('compass-advice').textContent = z.a;
-    }
-    pad.addEventListener('pointerdown', e => { dragging = true; pointCompass(e.clientX, e.clientY); });
-    window.addEventListener('pointermove', e => { if (dragging) pointCompass(e.clientX, e.clientY); });
-    window.addEventListener('pointerup', () => { dragging = false; });
+    document.getElementById('lang-toggle').addEventListener('click', () => {
+      state.lang = state.lang === 'pl' ? 'ua' : 'pl';
+      saveState();
+    });
 
+    document.getElementById('btn-toggle-char').addEventListener('click', () => {
+      document.getElementById('char-form').classList.toggle('hidden');
+    });
+
+    document.getElementById('btn-save-char').addEventListener('click', () => {
+      state.profile = {
+        name: document.getElementById('c-name').value.trim() || 'Profil',
+        age: Number(document.getElementById('c-age').value) || '',
+        rate: Math.max(1, Number(document.getElementById('c-rate').value) || 35),
+        startBalance: Number(document.getElementById('c-start').value) || 0
+      };
+      document.getElementById('sh-rate').value = state.profile.rate;
+      saveState();
+    });
+
+    // Calendar nav & shift save
+    document.getElementById('btn-prev-month').addEventListener('click', () => {
+      calMonth--; if (calMonth < 0) { calMonth = 11; calYear--; }
+      renderCalendar();
+    });
+    document.getElementById('btn-next-month').addEventListener('click', () => {
+      calMonth++; if (calMonth > 11) { calMonth = 0; calYear++; }
+      renderCalendar();
+    });
+    document.querySelectorAll('.q-hour').forEach(b => b.addEventListener('click', () => {
+      document.getElementById('sh-hours').value = b.dataset.h;
+      updateShiftPreview();
+    }));
+    ['sh-hours', 'sh-rate', 'sh-bonus'].forEach(id => document.getElementById(id).addEventListener('input', updateShiftPreview));
+    document.getElementById('btn-save-shift').addEventListener('click', () => {
+      state.shifts[selectedDate] = {
+        hours: Number(document.getElementById('sh-hours').value) || 0,
+        rate: Number(document.getElementById('sh-rate').value) || 0,
+        bonus: Number(document.getElementById('sh-bonus').value) || 0
+      };
+      saveState();
+    });
+    document.getElementById('btn-del-shift').addEventListener('click', () => {
+      delete state.shifts[selectedDate];
+      saveState();
+    });
+
+    // Add Expense
+    document.getElementById('btn-add-exp').addEventListener('click', () => {
+      const amount = Number(document.getElementById('exp-amount').value) || 0;
+      if (amount <= 0) return;
+      state.expenses.unshift({
+        id: Date.now(),
+        date: todayISO(),
+        cat: selectedExpCat,
+        amount,
+        note: document.getElementById('exp-note').value.trim()
+      });
+      document.getElementById('exp-amount').value = '';
+      document.getElementById('exp-note').value = '';
+      saveState();
+    });
+
+    // Add Goal
+    document.getElementById('btn-add-goal').addEventListener('click', () => {
+      const title = document.getElementById('g-title').value.trim();
+      const target = Number(document.getElementById('g-target').value) || 0;
+      if (!title || target <= 0) return;
+      state.goals.push({
+        id: Date.now(),
+        title,
+        target,
+        saved: Number(document.getElementById('g-saved').value) || 0,
+        month: document.getElementById('g-month').value || '2027-07'
+      });
+      document.getElementById('g-title').value = '';
+      saveState();
+    });
+
+    // Brake actions
+    document.getElementById('brk-price').addEventListener('input', () => recalcBrake());
+    document.getElementById('btn-freeze-48').addEventListener('click', () => {
+      const price = Number(document.getElementById('brk-price').value) || 0;
+      if (price <= 0) return;
+      const rate = Math.max(1, Number(state.profile.rate) || 35);
+      state.freezer.unshift({
+        id: Date.now(),
+        name: document.getElementById('brk-name').value.trim() || (state.lang === 'pl' ? 'Zakup' : 'Покупка'),
+        price,
+        hours: Number((price / rate).toFixed(1)),
+        unlockAt: Date.now() + 48 * 3600 * 1000
+      });
+      document.getElementById('brk-name').value = '';
+      saveState();
+    });
+    document.getElementById('btn-skip-48').addEventListener('click', () => {
+      const price = Number(document.getElementById('brk-price').value) || 0;
+      if (price <= 0) return;
+      state.savedByBrake = (state.savedByBrake || 0) + price;
+      document.getElementById('brk-name').value = '';
+      const fb = document.getElementById('brk-feedback');
+      fb.textContent = `+${price} zł!`;
+      fb.classList.remove('hidden');
+      saveState();
+    });
+
+    // Rage burn & Brown noise
     document.getElementById('btn-burn').addEventListener('click', () => {
       const inp = document.getElementById('rage-input');
       if (!inp.value.trim()) return;
@@ -833,12 +1137,10 @@
         const fb = document.getElementById('rage-feedback');
         fb.textContent = I18N[state.lang].rageDone;
         fb.classList.remove('hidden');
-      }, 1100);
+      }, 1000);
     });
 
-    function toggleNoise() {
-      const t = I18N[state.lang];
-      const btn = document.getElementById('btn-noise-toggle');
+    document.getElementById('btn-noise-toggle').addEventListener('click', () => {
       if (!isNoisePlaying) {
         audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         const size = 2 * audioCtx.sampleRate;
@@ -846,74 +1148,30 @@
         const out = buf.getChannelData(0);
         let last = 0;
         for (let i = 0; i < size; i++) {
-          const w = Math.random() * 2 - 1;
-          out[i] = (last + 0.02 * w) / 1.02;
+          out[i] = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02;
           last = out[i];
-          out[i] *= 3.2;
+          out[i] *= 3.0;
         }
         noiseNode = audioCtx.createBufferSource();
         noiseNode.buffer = buf;
         noiseNode.loop = true;
-        gainNode = audioCtx.createGain();
-        gainNode.gain.value = Number(document.getElementById('noise-vol').value);
-        noiseNode.connect(gainNode);
-        gainNode.connect(audioCtx.destination);
+        const g = audioCtx.createGain();
+        g.gain.value = 0.12;
+        noiseNode.connect(g);
+        g.connect(audioCtx.destination);
         noiseNode.start(0);
         isNoisePlaying = true;
-        btn.textContent = t.btnNoiseStop;
-        let rem = 15 * 60;
-        clearInterval(focusInterval);
-        focusInterval = setInterval(() => {
-          rem--;
-          document.getElementById('focus-timer').textContent = `${String(Math.floor(rem / 60)).padStart(2, '0')}:${String(rem % 60).padStart(2, '0')}`;
-          if (rem <= 0) toggleNoise();
-        }, 1000);
       } else {
         try { noiseNode.stop(); audioCtx.close(); } catch (e) {}
-        clearInterval(focusInterval);
         isNoisePlaying = false;
-        btn.textContent = t.btnNoiseStart;
-        document.getElementById('focus-timer').textContent = '15:00';
       }
-    }
-    document.getElementById('btn-noise-toggle').addEventListener('click', toggleNoise);
-    document.getElementById('noise-vol').addEventListener('input', e => { if (gainNode) gainNode.gain.value = Number(e.target.value); });
+      renderAll();
+    });
 
-    function computeStats() {
-      const saved = state.logs.reduce((a, x) => a + (Number(x.savedPln) || 0), 0);
-      const hours = state.logs.reduce((a, x) => a + (Number(x.hours) || 0), 0).toFixed(1);
-      const count = state.logs.length;
-      const freq = {};
-      state.logs.forEach(x => { freq[x.trigger] = (freq[x.trigger] || 0) + 1; });
-      const top = Object.entries(freq).sort((a, b) => b[1] - a[1])[0]?.[0] || '—';
-      return { saved, hours, count, top };
-    }
-
-    function renderWrapped() {
-      const s = computeStats();
-      const t = I18N[state.lang];
-      document.getElementById('stat-saved').textContent = `${s.saved} zł`;
-      document.getElementById('stat-hours').textContent = `${s.hours} h`;
-      document.getElementById('stat-resisted').textContent = s.count;
-      document.getElementById('stat-top').textContent = s.top;
-
-      const list = document.getElementById('history-list');
-      if (!state.logs.length) {
-        list.innerHTML = `<div class="text-slate-500">${t.historyEmpty}</div>`;
-        return;
-      }
-      list.innerHTML = state.logs.slice(0, 10).map(item => {
-        const d = new Date(item.ts).toLocaleDateString(state.lang === 'pl' ? 'pl-PL' : 'uk-UA', { day: '2-digit', month: '2-digit' });
-        return `<div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-950/70 border border-slate-800/80">
-          <div><span class="text-slate-500 mr-2">${d}</span><strong class="text-slate-200">${item.name}</strong> <span class="text-slate-500">(${item.trigger})</span></div>
-          <span class="text-emerald-400 font-bold">+${item.savedPln} zł</span>
-        </div>`;
-      }).join('');
-    }
-
+    // Wrapped 9:16 PNG
     document.getElementById('btn-download-card').addEventListener('click', () => {
-      const s = computeStats();
-      const t = I18N[state.lang];
+      const realYM = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      const m = getMonthMetrics(realYM);
       const canvas = document.getElementById('wrapped-canvas');
       const ctx = canvas.getContext('2d');
       const grad = ctx.createLinearGradient(0, 0, 1080, 1920);
@@ -925,103 +1183,98 @@
 
       ctx.fillStyle = '#38bdf8';
       ctx.font = 'bold 42px Inter, sans-serif';
-      ctx.fillText(t.cardHeader, 90, 180);
+      ctx.fillText(`LIFESHIFT · ${realYM}`, 90, 180);
 
       ctx.fillStyle = '#ffffff';
-      ctx.font = '800 92px Inter, sans-serif';
-      ctx.fillText(t.cardTitle1, 90, 320);
-      ctx.fillText(t.cardTitle2, 90, 425);
+      ctx.font = '800 84px Inter, sans-serif';
+      ctx.fillText(state.profile.name || 'Mój bilans', 90, 320);
 
       const cards = [
-        { k: t.cardK1, v: `${s.saved} zł`, c: '#34d399' },
-        { k: t.cardK2, v: `${s.hours} h`, c: '#fbbf24' },
-        { k: t.cardK3, v: String(s.count), c: '#ffffff' },
-        { k: t.cardK4, v: s.top, c: '#a5b4fc' }
+        { k: state.lang === 'pl' ? 'ZAROBIONO / GODZINY' : 'ЗАРОБЛЕНО / ГОДИНИ', v: `${m.earned} zł (${m.totalHours} h)`, c: '#34d399' },
+        { k: state.lang === 'pl' ? 'WYDANO' : 'ВИТРАЧЕНО', v: `${m.spent} zł`, c: '#fb7185' },
+        { k: state.lang === 'pl' ? 'AKTUALNY BALANS' : 'ПОТОЧНИЙ БАЛАНС', v: `${m.balance} zł`, c: '#ffffff' },
+        { k: state.lang === 'pl' ? 'URATOWANO (PAUZA 48H)' : 'ВРЯТОВАНО (ПАУЗА 48Г)', v: `${state.savedByBrake || 0} zł`, c: '#fbbf24' }
       ];
       cards.forEach((item, i) => {
-        const y = 560 + i * 270;
+        const y = 480 + i * 280;
         ctx.fillStyle = 'rgba(255,255,255,0.06)';
-        ctx.fillRect(90, y, 900, 220);
+        ctx.fillRect(90, y, 900, 230);
         ctx.fillStyle = '#94a3b8';
         ctx.font = '600 32px Inter, sans-serif';
         ctx.fillText(item.k, 140, y + 75);
         ctx.fillStyle = item.c;
-        ctx.font = '800 68px Inter, sans-serif';
-        ctx.fillText(item.v.slice(0, 22), 140, y + 165);
+        ctx.font = '800 62px Inter, sans-serif';
+        ctx.fillText(item.v, 140, y + 170);
       });
 
-      ctx.fillStyle = '#64748b';
-      ctx.font = '500 34px Inter, sans-serif';
-      ctx.fillText(t.cardFooter, 90, 1780);
-
       const link = document.createElement('a');
-      link.download = `pauza48-wrapped-${state.lang}.png`;
+      link.download = `lifeshift-${realYM}.png`;
       link.href = canvas.toDataURL('image/png');
       link.click();
     });
 
-    function renderProUI() {
-      const t = I18N[state.lang];
-      document.getElementById('traps-locked').classList.toggle('hidden', state.isPro);
-      document.getElementById('traps-content').classList.toggle('hidden', !state.isPro);
-      document.getElementById('noise-locked').classList.toggle('hidden', state.isPro);
-      document.getElementById('noise-content').classList.toggle('hidden', !state.isPro);
-      document.getElementById('btn-pro-header').textContent = state.isPro ? t.proActive : t.proBtn;
-    }
+    // Backup modal
+    document.getElementById('btn-backup').addEventListener('click', () => document.getElementById('backup-modal').classList.remove('hidden'));
+    document.getElementById('close-backup').addEventListener('click', () => document.getElementById('backup-modal').classList.add('hidden'));
+    document.getElementById('btn-export-json').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `lifeshift-backup-${todayISO()}.json`;
+      a.click();
+    });
+    document.getElementById('input-import-json').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (parsed && parsed.profile) {
+            state = parsed;
+            saveState();
+            initInputs();
+            document.getElementById('backup-modal').classList.add('hidden');
+          }
+        } catch (err) {}
+      };
+      reader.readAsText(file);
+    });
 
-    function openPaywall() { document.getElementById('paywall-modal').classList.remove('hidden'); }
-    function closePaywall() { document.getElementById('paywall-modal').classList.add('hidden'); }
-
+    // Paywall
+    document.getElementById('naffy-pro-link').href = NAFFY_PRO_URL;
+    document.getElementById('btn-pro-header').addEventListener('click', () => document.getElementById('paywall-modal').classList.remove('hidden'));
+    document.getElementById('close-paywall').addEventListener('click', () => document.getElementById('paywall-modal').classList.add('hidden'));
     document.getElementById('btn-apply-code').addEventListener('click', () => {
       const code = document.getElementById('unlock-code-input').value.trim().toUpperCase();
       const msg = document.getElementById('unlock-msg');
-      const t = I18N[state.lang];
       if (VALID_CODES.includes(code)) {
         state.isPro = true;
         saveState();
-        msg.textContent = t.codeOk;
-        msg.className = 'text-xs text-emerald-400 font-semibold';
-        setTimeout(closePaywall, 900);
+        msg.textContent = I18N[state.lang].codeOk;
+        msg.className = 'text-xs text-emerald-400 font-bold';
+        setTimeout(() => document.getElementById('paywall-modal').classList.add('hidden'), 800);
       } else {
-        msg.textContent = t.codeErr;
+        msg.textContent = I18N[state.lang].codeErr;
         msg.className = 'text-xs text-rose-400';
       }
     });
 
-    document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
-    document.querySelectorAll('.tool-pill').forEach(b => b.addEventListener('click', () => switchTool(b.dataset.tool)));
-    document.querySelectorAll('.open-paywall').forEach(b => b.addEventListener('click', openPaywall));
-    document.getElementById('btn-pro-header').addEventListener('click', openPaywall);
-    document.getElementById('close-paywall').addEventListener('click', closePaywall);
-    ['imp-price', 'imp-rate'].forEach(id => document.getElementById(id).addEventListener('input', recalcBrake));
-    document.getElementById('lang-toggle').addEventListener('click', () => {
-      state.lang = state.lang === 'pl' ? 'ua' : 'pl';
-      saveState();
-      applyLang();
-    });
-    document.getElementById('btn-clear-data').addEventListener('click', () => {
-      if (confirm(I18N[state.lang].clearConfirm)) {
-        state.freezer = [];
-        state.logs = [];
-        saveState();
-      }
-    });
-
-    document.getElementById('imp-rate').value = state.hourlyRate || 40;
-    document.getElementById('naffy-pro-link').href = NAFFY_LINKS.pro39;
-    document.getElementById('naffy-coffee-link').href = NAFFY_LINKS.coffee;
-
-    const urlCode = new URLSearchParams(window.location.search).get('unlock');
-    if (urlCode && VALID_CODES.includes(urlCode.toUpperCase())) {
-      state.isPro = true;
-      saveState();
+    function initInputs() {
+      document.getElementById('c-name').value = state.profile.name || '';
+      document.getElementById('c-age').value = state.profile.age || '';
+      document.getElementById('c-rate').value = state.profile.rate || 35;
+      document.getElementById('c-start').value = state.profile.startBalance || 0;
+      document.getElementById('sh-rate').value = state.profile.rate || 35;
     }
 
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
 
-    applyLang();
+    initInputs();
+    selectCalDay(todayISO());
+    renderAll();
   </script>
 </body>
 </html>
