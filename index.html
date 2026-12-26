@@ -66,27 +66,30 @@
     <!-- ================= TAB 1: PROFILE / DASHBOARD ================= -->
     <section id="view-profile" class="space-y-4">
 
-      <!-- Live Balance & Safe Daily Limit -->
+      <!-- Live Balance: Was -> Left + Safe Daily Limit -->
       <div class="glass rounded-3xl p-5 space-y-4">
         <div class="flex items-start justify-between gap-3">
-          <div>
-            <div id="lbl-cur-balance" class="text-xs text-slate-400"></div>
-            <div id="dash-balance" class="text-3xl font-extrabold text-white mt-0.5">0 zł</div>
+          <div class="space-y-1">
+            <div class="flex items-baseline gap-2">
+              <span id="lbl-was" class="text-xs text-slate-400"></span>
+              <span id="dash-was" class="text-sm font-bold text-slate-300">0 zł</span>
+            </div>
+            <div>
+              <div id="lbl-left" class="text-xs text-slate-400"></div>
+              <div id="dash-balance" class="text-3xl font-extrabold text-white leading-tight">0 zł</div>
+            </div>
           </div>
           <div class="text-right">
             <div id="lbl-daily-limit" class="text-xs text-slate-400"></div>
             <div id="dash-daily-limit" class="text-xl font-extrabold text-cyan-300 mt-0.5">0 zł</div>
+            <button id="btn-manual-topup" class="mt-2 px-3 py-1.5 rounded-xl bg-emerald-600/25 hover:bg-emerald-600/40 border border-emerald-500/40 text-[11px] font-bold text-emerald-300 transition"></button>
           </div>
         </div>
 
-        <div class="grid grid-cols-3 gap-2 text-center">
-          <div class="rounded-2xl bg-slate-950/80 border border-slate-800 p-2.5">
-            <div id="lbl-stat-start" class="text-[10px] text-slate-400"></div>
-            <div id="dash-start" class="text-sm font-bold text-slate-200 mt-0.5">0 zł</div>
-          </div>
+        <div class="grid grid-cols-2 gap-2 text-center">
           <div class="rounded-2xl bg-slate-950/80 border border-slate-800 p-2.5">
             <div id="lbl-stat-earned" class="text-[10px] text-slate-400"></div>
-            <div id="dash-earned" class="text-sm font-bold text-emerald-400 mt-0.5">+0 zł</div>
+            <div id="dash-earned" class="text-sm font-bold text-amber-300 mt-0.5">0 zł</div>
           </div>
           <div class="rounded-2xl bg-slate-950/80 border border-slate-800 p-2.5">
             <div id="lbl-stat-spent" class="text-[10px] text-slate-400"></div>
@@ -151,18 +154,21 @@
           <button id="btn-prev-month" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm">‹</button>
           <div class="text-center">
             <h2 id="cal-month-title" class="text-base font-bold text-white capitalize"></h2>
-            <div id="cal-month-summary" class="text-xs text-emerald-400 font-semibold mt-0.5"></div>
+            <div id="cal-month-summary" class="text-xs text-amber-300 font-semibold mt-0.5"></div>
           </div>
           <button id="btn-next-month" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm">›</button>
         </div>
 
+        <!-- Manual payout button -->
+        <button id="btn-payout-month" class="w-full py-2 px-3 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/35 border border-emerald-500/40 text-xs font-bold text-emerald-300 transition"></button>
+
         <!-- Weekday headers -->
         <div id="cal-weekdays" class="grid grid-cols-7 gap-1 text-center text-[10px] font-semibold text-slate-400"></div>
-        <!-- Days grid -->
+        <!-- Days grid (shows PLN!) -->
         <div id="cal-grid" class="grid grid-cols-7 gap-1.5"></div>
       </div>
 
-      <!-- Day Shift Editor -->
+      <!-- Day Shift Editor (Regular + Overtime + Bonus) -->
       <div id="shift-editor" class="glass rounded-3xl p-5 space-y-4">
         <div class="flex items-center justify-between">
           <h3 id="shift-ed-title" class="text-sm font-bold text-cyan-300"></h3>
@@ -177,7 +183,8 @@
           <button data-h="0" class="q-hour px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs text-slate-300" id="btn-dayoff"></button>
         </div>
 
-        <div class="grid grid-cols-3 gap-2.5">
+        <!-- Regular hours -->
+        <div class="grid grid-cols-2 gap-2.5">
           <div>
             <label id="lbl-sh-hours" class="block text-[11px] text-slate-400 mb-1"></label>
             <input id="sh-hours" type="number" step="0.5" min="0" value="8" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white" />
@@ -186,15 +193,29 @@
             <label id="lbl-sh-rate" class="block text-[11px] text-slate-400 mb-1"></label>
             <input id="sh-rate" type="number" min="0" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white" />
           </div>
+        </div>
+
+        <!-- Extra / Overtime hours at different rate -->
+        <div class="grid grid-cols-2 gap-2.5">
           <div>
-            <label id="lbl-sh-bonus" class="block text-[11px] text-slate-400 mb-1"></label>
-            <input id="sh-bonus" type="number" min="0" value="0" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white" />
+            <label id="lbl-sh-ex-hours" class="block text-[11px] text-amber-300/90 mb-1"></label>
+            <input id="sh-ex-hours" type="number" step="0.5" min="0" value="0" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white" />
+          </div>
+          <div>
+            <label id="lbl-sh-ex-rate" class="block text-[11px] text-amber-300/90 mb-1"></label>
+            <input id="sh-ex-rate" type="number" min="0" value="0" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white" />
           </div>
         </div>
 
+        <!-- Bonus -->
+        <div>
+          <label id="lbl-sh-bonus" class="block text-[11px] text-slate-400 mb-1"></label>
+          <input id="sh-bonus" type="number" min="0" value="0" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white" />
+        </div>
+
         <div class="flex items-center justify-between pt-1">
-          <div id="sh-preview" class="text-sm font-bold text-emerald-400"></div>
-          <button id="btn-save-shift" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white transition"></button>
+          <div id="sh-preview" class="text-sm font-bold text-amber-300"></div>
+          <button id="btn-save-shift" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-bold text-white transition"></button>
         </div>
       </div>
     </section>
@@ -296,7 +317,7 @@
         <div id="freezer-list" class="space-y-2.5"></div>
       </div>
 
-      <!-- Anti-stress quick tools (Rage + Brown Noise) -->
+      <!-- Anti-stress quick tools -->
       <div class="glass rounded-3xl p-5 space-y-4">
         <h3 id="calm-title" class="text-sm font-bold text-rose-300"></h3>
         <textarea id="rage-input" rows="3" class="w-full rounded-2xl bg-slate-950 border border-slate-700 p-3 text-xs text-white"></textarea>
@@ -307,7 +328,7 @@
         <p id="rage-feedback" class="hidden text-xs text-emerald-400"></p>
       </div>
 
-      <!-- Wrapped PNG + Coffee -->
+      <!-- Wrapped PNG -->
       <div class="glass rounded-3xl p-5 space-y-3">
         <div class="flex items-center justify-between gap-2">
           <div>
@@ -322,7 +343,23 @@
 
   </main>
 
-  <!-- BACKUP MODAL (Export / Import JSON) -->
+  <!-- MANUAL BALANCE TOP-UP MODAL -->
+  <div id="topup-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass max-w-sm w-full rounded-3xl p-5 space-y-4 border border-slate-700">
+      <div class="flex items-center justify-between">
+        <h3 id="tu-title" class="text-base font-bold text-white"></h3>
+        <button id="close-topup" class="w-7 h-7 rounded-full bg-slate-800 text-xs">✕</button>
+      </div>
+      <p id="tu-desc" class="text-xs text-slate-400"></p>
+      <input id="tu-amount" type="number" min="1" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white" />
+      <div class="grid grid-cols-2 gap-2">
+        <button id="btn-tu-add" class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white"></button>
+        <button id="btn-tu-set" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BACKUP MODAL -->
   <div id="backup-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="glass max-w-sm w-full rounded-3xl p-5 space-y-4 border border-slate-700">
       <div class="flex items-center justify-between">
@@ -338,7 +375,7 @@
     </div>
   </div>
 
-  <!-- PAYWALL MODAL (Naffy 39 zł one-time) -->
+  <!-- PAYWALL MODAL -->
   <div id="paywall-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="glass max-w-md w-full rounded-3xl p-5 space-y-4 border border-slate-700">
       <div class="flex items-start justify-between">
@@ -395,50 +432,55 @@
         navShifts: '📅 Zmiany',
         navMoney: '💸 Wydatki',
         navBrake: '🛑 Pauza 48h',
-        curBal: 'Twój aktualny balans',
+        lblWas: 'Było na start:',
+        lblLeft: 'Pozostało na koncie:',
         dailyLim: 'Bezpieczny limit / dzień',
-        stStart: 'Start mies.',
-        stEarned: 'Zarobiono',
-        stSpent: 'Wydano',
+        btnTopup: '+ Wpłać / Zmień balans',
+        stEarned: 'Naliczono w kalendarzu (czeka na wypłatę)',
+        stSpent: 'Wydano w tym mies.',
         goalRemNone: 'Dodaj cel roczny w zakładce Wydatki, aby widzieć ile odkładać co miesiąc.',
         goalRemOk: (m) => `🎯 Plan na cele w tym miesiącu: odłóż <strong>${m} zł</strong>. Twój balans jest bezpieczny.`,
-        goalRemWarn: (m, b) => `⚠️ Uwaga! Na cele roczne potrzebujesz <strong>${m} zł</strong> w tym miesiącu, a Twój balans to <strong>${b} zł</strong>. Włącz tryb oszczędzania!`,
+        goalRemWarn: (m, b) => `⚠️ Uwaga! Na cele roczne potrzebujesz <strong>${m} zł</strong> w tym miesiącu, a pozostało Ci <strong>${b} zł</strong>. Włącz tryb oszczędzania!`,
         moodTitle: 'Jak minął Twój dzień?',
         moodMonthLbl: 'Emocje w tym miesiącu:',
         moodEmpty: 'Zaznacz nastrój pod koniec dnia, aby widzieć swój miesięczny trend.',
-        moodLow: '⚠️ Sporo trudnych dni w tym miesiącu. Zadbaj o odpoczynek — zajrzyj do zakładki Pauza 48h (Pokój złości / Szum).',
+        moodLow: '⚠️ Sporo trudnych dni w tym miesiącu. Zadbaj o odpoczynek — zajrzyj do Pauzy 48h.',
         moodMid: '⚖️ Stabilny miesiąc, choć zdarzają się spadki. Uważaj na zakupy ze zmęczenia.',
         moodHigh: '✨ Świetna energia w tym miesiącu! Tak trzymaj.',
         charTitle: 'Twój Profil (Postać)',
         editBtn: 'Edytuj / Ukryj',
         cName: 'Imię',
         cAge: 'Wiek',
-        cRate: 'Stawka / godz. (zł)',
-        cStart: 'Balans na start mies. (zł)',
+        cRate: 'Stawka bazowa / godz. (zł)',
+        cStart: 'Balans początkowy (zł)',
         saveChar: 'Zapisz profil',
         weekdays: ['Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'Sb', 'Nd'],
+        payoutBtn: (sum) => `💰 Wpłynęła wypłata? Dodaj +${sum} zł do balansu`,
+        payoutConfirm: (sum) => `Dodać ${sum} zł z tego miesiąca do Twojego balansu?`,
         shiftEdTitle: (d) => `Zmiana: ${d}`,
         delShift: 'Usuń wpis',
         dayOff: 'Wolne (0h)',
-        shHours: 'Godziny',
+        shHours: 'Godziny zwykłe',
         shRate: 'Stawka (zł/h)',
-        shBonus: 'Premia (zł)',
+        shExHours: 'Nadgodziny / dod. (h)',
+        shExRate: 'Stawka nadgodzin (zł/h)',
+        shBonus: 'Premia / dodatek (zł)',
         saveShift: 'Zapisz dzień',
-        expTitle: 'Dodaj wydatek',
+        expTitle: 'Dodaj wydatek (odejmuje od balansu)',
         expAmtPh: 'Kwota (zł)',
         expNotePh: 'Opis (np. Biedronka, paliwo)',
         addExpBtn: '+ Dodaj wydatek',
         expChartTitle: 'Gdzie idą Twoje pieniądze (ten mies.)',
         expEmpty: 'Brak wydatków w tym miesiącu.',
         goalsTitle: '🎯 Cele na rok',
-        goalsSub: 'Wpisz co chcesz kupić i na kiedy — policzymy ile musisz odkładać co miesiąc.',
+        goalsSub: 'Wpisz kwotę i miesiąc — policzymy ile dokładnie odkładać co miesiąc.',
         goalPresets: ['🏖️ Wakacje', '🚗 Auto', '🏠 Mieszkanie', '💻 Sprzęt'],
         gTitlePh: 'Nazwa celu (np. Wakacje nad morzem)',
         gTarget: 'Kwota celu (zł)',
         gSaved: 'Już odłożone (zł)',
         gMonth: 'Planowany miesiąc',
         addGoalBtn: '+ Dodaj cel',
-        gPerMonth: (m) => `${m} zł / mies.`,
+        gPerMonth: (m, left) => `${m} zł / mies. (${left} mies.)`,
         gAdd100: '+100 zł',
         brkTitle: '🛑 Przelicznik zachcianek na godziny życia',
         brkSub: 'Bierze Twoją stawkę z profilu i sprawdza wpływ na Twoje cele roczne.',
@@ -462,6 +504,10 @@
         wrapTitle: '📊 Podsumowanie miesiąca (9:16 PNG)',
         wrapSub: 'Pobierz kartę ze swoim bilansem i nastrojem',
         btnDownload: '⬇ Pobierz PNG',
+        tuTitle: 'Ręczna aktualizacja balansu',
+        tuDesc: 'Wpisz kwotę wypłaty (np. przelew z pracy), aby dodać ją do „Było na start”, albo ustaw nową kwotę.',
+        tuAdd: '+ Dodaj do balansu',
+        tuSet: 'Ustaw jako nowy start',
         bkTitle: 'Kopia zapasowa (Local-First)',
         bkDesc: 'Twoje dane są tylko na tym telefonie. Pobierz plik kopii, aby nie stracić rocznej historii.',
         btnExport: '⬇ Pobierz kopię (.json)',
@@ -481,50 +527,55 @@
         navShifts: '📅 Зміни',
         navMoney: '💸 Витрати',
         navBrake: '🛑 Пауза 48г',
-        curBal: 'Твій поточний баланс',
+        lblWas: 'Було на старті:',
+        lblLeft: 'Залишилось на рахунку:',
         dailyLim: 'Безпечний ліміт / день',
-        stStart: 'Старт міс.',
-        stEarned: 'Зароблено',
-        stSpent: 'Витрачено',
+        btnTopup: '+ Поповнити / Змінити',
+        stEarned: 'Нараховано в календарі (чекає виплати)',
+        stSpent: 'Витрачено цього міс.',
         goalRemNone: 'Додай ціль на рік у вкладці Витрати, щоб бачити, скільки відкладати щомісяця.',
         goalRemOk: (m) => `🎯 План на цілі цього місяця: відкласти <strong>${m} zł</strong>. Баланс у нормі.`,
-        goalRemWarn: (m, b) => `⚠️ Увага! На річні цілі потрібно <strong>${m} zł</strong> цього місяця, а баланс лише <strong>${b} zł</strong>. Пригальмуй витрати!`,
+        goalRemWarn: (m, b) => `⚠️ Увага! На річні цілі потрібно <strong>${m} zł</strong> цього місяця, а залишилось лише <strong>${b} zł</strong>. Пригальмуй витрати!`,
         moodTitle: 'Як минув твій день?',
         moodMonthLbl: 'Емоційний фон за місяць:',
         moodEmpty: 'Відмічай настрій наприкінці дня, щоб бачити свій стан за місяць.',
-        moodLow: '⚠️ Багато важких днів цього місяця. Пора видихнути — зазирни в Паузу 48г (Кімната люті / Шум).',
+        moodLow: '⚠️ Багато важких днів цього місяця. Пора видихнути — зазирни в Паузу 48г.',
         moodMid: '⚖️ Стабільний місяць, але бувають спади. Стережися покупок від втоми.',
         moodHigh: '✨ Чудовий настрій цього місяця! Так тримати.',
         charTitle: 'Твій Профіль (Персонаж)',
         editBtn: 'Редагувати / Сховати',
         cName: 'Імʼя',
         cAge: 'Вік',
-        cRate: 'Ставка / год (zł)',
-        cStart: 'Баланс на початок міс. (zł)',
+        cRate: 'Базова ставка / год (zł)',
+        cStart: 'Початковий баланс (zł)',
         saveChar: 'Зберегти профіль',
         weekdays: ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд'],
+        payoutBtn: (sum) => `💰 Прийшла зарплата? Зарахувати +${sum} zł у баланс`,
+        payoutConfirm: (sum) => `Додати ${sum} zł з цього місяця до твого балансу?`,
         shiftEdTitle: (d) => `Зміна: ${d}`,
         delShift: 'Видалити',
         dayOff: 'Вихідний (0г)',
-        shHours: 'Години',
+        shHours: 'Звичайні години',
         shRate: 'Ставка (zł/г)',
-        shBonus: 'Премія (zł)',
+        shExHours: 'Дод. години (год)',
+        shExRate: 'Ставка дод. годин (zł/г)',
+        shBonus: 'Премія / бонус (zł)',
         saveShift: 'Зберегти день',
-        expTitle: 'Додати витрату',
+        expTitle: 'Додати витрату (списується з балансу)',
         expAmtPh: 'Сума (zł)',
         expNotePh: 'Опис (напр. продукти, бензин)',
         addExpBtn: '+ Додати витрату',
         expChartTitle: 'Куди йдуть гроші (цей місяць)',
         expEmpty: 'У цьому місяці ще немає витрат.',
         goalsTitle: '🎯 Цілі на рік',
-        goalsSub: 'Заповни, що хочеш купити і на який місяць — порахуємо, скільки відкладати щомісяця.',
+        goalsSub: 'Вкажи суму і місяць — порахуємо точно, скільки відкладати щомісяця.',
         goalPresets: ['🏖️ Відпочинок', '🚗 Авто', '🏠 Житло', '💻 Техніка'],
         gTitlePh: 'Назва цілі (напр. Відпустка влітку)',
         gTarget: 'Потрібна сума (zł)',
         gSaved: 'Вже відкладено (zł)',
         gMonth: 'Запланований місяць',
         addGoalBtn: '+ Додати ціль',
-        gPerMonth: (m) => `${m} zł / міс.`,
+        gPerMonth: (m, left) => `${m} zł / міс. (${left} міс.)`,
         gAdd100: '+100 zł',
         brkTitle: '🛑 Калькулятор покупок у годинах життя',
         brkSub: 'Бере твою ставку з профілю та показує вплив на річні цілі.',
@@ -548,6 +599,10 @@
         wrapTitle: '📊 Підсумок місяця (9:16 PNG)',
         wrapSub: 'Завантаж картку зі своїм балансом і настроєм',
         btnDownload: '⬇ Завантажити PNG',
+        tuTitle: 'Ручне оновлення балансу',
+        tuDesc: 'Введи суму зарплати або надходження, щоб додати її до «Було», або встанови новий старт.',
+        tuAdd: '+ Додати до балансу',
+        tuSet: 'Встановити як новий старт',
         bkTitle: 'Резервна копія (Local-First)',
         bkDesc: 'Твої дані зберігаються лише на цьому телефоні. Завантаж копію, щоб не втратити історію за рік.',
         btnExport: '⬇ Завантажити копію (.json)',
@@ -576,12 +631,12 @@
       return {
         lang: 'pl',
         isPro: false,
-        profile: { name: 'Andrii', age: 32, rate: 35, startBalance: 2000 },
-        shifts: {}, // 'YYYY-MM-DD': { hours, rate, bonus }
-        expenses: [], // { id, date, cat, amount, note }
-        goals: [], // { id, title, target, saved, month }
-        moods: {}, // 'YYYY-MM-DD': 1..5
-        freezer: [], // { id, name, price, hours, unlockAt }
+        profile: { name: 'Andrii', age: 32, rate: 35, startBalance: 5200 },
+        shifts: {}, // 'YYYY-MM-DD': { hours, rate, exHours, exRate, bonus }
+        expenses: [],
+        goals: [],
+        moods: {},
+        freezer: [],
         savedByBrake: 0
       };
     }
@@ -589,7 +644,7 @@
     let state = loadState();
     const now = new Date();
     let calYear = now.getFullYear();
-    let calMonth = now.getMonth(); // 0-11
+    let calMonth = now.getMonth();
     let selectedDate = todayISO();
     let selectedExpCat = 'food';
     let audioCtx = null, noiseNode = null, isNoisePlaying = false;
@@ -597,6 +652,21 @@
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       renderAll();
+    }
+
+    function shiftTotalPln(sh) {
+      if (!sh) return 0;
+      const base = (Number(sh.hours) || 0) * (Number(sh.rate) || 0);
+      const extra = (Number(sh.exHours) || 0) * (Number(sh.exRate) || 0);
+      const bonus = Number(sh.bonus) || 0;
+      return Math.round(base + extra + bonus);
+    }
+
+    function goalMonthsLeft(gMonth, curY, curM) {
+      const gy = Number((gMonth || '2027-12').slice(0, 4));
+      const gm = Number((gMonth || '2027-12').slice(5, 7));
+      const diff = (gy - curY) * 12 + (gm - curM);
+      return Math.max(1, diff);
     }
 
     function currentMonthPrefix() {
@@ -607,8 +677,8 @@
       let earned = 0, totalHours = 0;
       Object.entries(state.shifts).forEach(([date, sh]) => {
         if (date.startsWith(ymPrefix)) {
-          totalHours += Number(sh.hours) || 0;
-          earned += (Number(sh.hours) || 0) * (Number(sh.rate) || 0) + (Number(sh.bonus) || 0);
+          totalHours += (Number(sh.hours) || 0) + (Number(sh.exHours) || 0);
+          earned += shiftTotalPln(sh);
         }
       });
       let spent = 0;
@@ -619,19 +689,17 @@
           byCat[e.cat] = (byCat[e.cat] || 0) + (Number(e.amount) || 0);
         }
       });
-      const start = Number(state.profile.startBalance) || 0;
-      const balance = Math.round(start + earned - spent);
+      // IMPORTANT: Balance = startBalance (manually updated) - spent! Shifts do NOT auto-add.
+      const start = Math.round(Number(state.profile.startBalance) || 0);
+      const balance = Math.round(start - spent);
 
-      // Monthly goal requirement
       let monthlyGoalNeed = 0;
       const curY = Number(ymPrefix.slice(0, 4)), curM = Number(ymPrefix.slice(5, 7));
       state.goals.forEach(g => {
         const rem = Math.max(0, (Number(g.target) || 0) - (Number(g.saved) || 0));
         if (rem <= 0) return;
-        const gy = Number((g.month || '2027-12').slice(0, 4));
-        const gm = Number((g.month || '2027-12').slice(5, 7));
-        const monthsLeft = Math.max(1, (gy - curY) * 12 + (gm - curM) + 1);
-        monthlyGoalNeed += Math.ceil(rem / monthsLeft);
+        const mLeft = goalMonthsLeft(g.month, curY, curM);
+        monthlyGoalNeed += Math.ceil(rem / mLeft);
       });
 
       const daysInMonth = new Date(curY, curM, 0).getDate();
@@ -665,17 +733,18 @@
       document.getElementById('nav-money').textContent = t.navMoney;
       document.getElementById('nav-brake').textContent = t.navBrake;
 
-      // Dashboard
-      document.getElementById('lbl-cur-balance').textContent = t.curBal;
+      // Dashboard (Was -> Left)
+      document.getElementById('lbl-was').textContent = t.lblWas;
+      document.getElementById('dash-was').textContent = `${m.start.toLocaleString()} zł`;
+      document.getElementById('lbl-left').textContent = t.lblLeft;
       document.getElementById('dash-balance').textContent = `${m.balance.toLocaleString()} zł`;
       document.getElementById('lbl-daily-limit').textContent = t.dailyLim;
       document.getElementById('dash-daily-limit').textContent = `${m.dailyLimit} zł`;
-      document.getElementById('lbl-stat-start').textContent = t.stStart;
-      document.getElementById('dash-start').textContent = `${m.start} zł`;
+      document.getElementById('btn-manual-topup').textContent = t.btnTopup;
       document.getElementById('lbl-stat-earned').textContent = t.stEarned;
-      document.getElementById('dash-earned').textContent = `+${m.earned} zł`;
+      document.getElementById('dash-earned').textContent = `${m.earned.toLocaleString()} zł`;
       document.getElementById('lbl-stat-spent').textContent = t.stSpent;
-      document.getElementById('dash-spent').textContent = `-${m.spent} zł`;
+      document.getElementById('dash-spent').textContent = `-${m.spent.toLocaleString()} zł`;
 
       const remBox = document.getElementById('goal-reminder-box');
       if (m.monthlyGoalNeed === 0) {
@@ -689,7 +758,6 @@
         remBox.innerHTML = t.goalRemWarn(m.monthlyGoalNeed.toLocaleString(), m.balance.toLocaleString());
       }
 
-      // Mood
       renderMood(realYM);
 
       // Character form labels
@@ -701,16 +769,16 @@
       document.getElementById('lbl-c-start').textContent = t.cStart;
       document.getElementById('btn-save-char').textContent = t.saveChar;
 
-      // Shifts calendar
       renderCalendar();
-
-      // Money & Goals
       renderMoneyAndGoals(realYM, m);
-
-      // Brake & Freezer
       renderBrakeAndFreezer(m);
 
       // Modals text
+      document.getElementById('tu-title').textContent = t.tuTitle;
+      document.getElementById('tu-desc').textContent = t.tuDesc;
+      document.getElementById('btn-tu-add').textContent = t.tuAdd;
+      document.getElementById('btn-tu-set').textContent = t.tuSet;
+
       document.getElementById('bk-title').textContent = t.bkTitle;
       document.getElementById('bk-desc').textContent = t.bkDesc;
       document.getElementById('btn-export-json').textContent = t.btnExport;
@@ -731,8 +799,7 @@
       document.getElementById('mood-title').textContent = t.moodTitle;
       document.getElementById('mood-today-badge').textContent = td;
 
-      const box = document.getElementById('mood-buttons');
-      box.innerHTML = MOODS.map(m => `
+      document.getElementById('mood-buttons').innerHTML = MOODS.map(m => `
         <button onclick="setTodayMood(${m.v})" class="py-2.5 rounded-2xl text-xl border transition ${curMood === m.v ? 'bg-indigo-600/40 border-indigo-400 scale-105' : 'bg-slate-950/80 border-slate-800 hover:border-slate-600'}">
           ${m.icon}
         </button>
@@ -762,7 +829,7 @@
       saveState();
     };
 
-    // ====== CALENDAR & SHIFTS ======
+    // ====== CALENDAR & SHIFTS (SHOWS PLN!) ======
     function renderCalendar() {
       const t = I18N[state.lang];
       const locale = state.lang === 'pl' ? 'pl-PL' : 'uk-UA';
@@ -771,11 +838,15 @@
 
       const ym = currentMonthPrefix();
       const cm = getMonthMetrics(ym);
-      document.getElementById('cal-month-summary').textContent = `${cm.totalHours} h · +${cm.earned.toLocaleString()} zł`;
+      document.getElementById('cal-month-summary').textContent = `${cm.earned.toLocaleString()} zł · ${cm.totalHours} h`;
+
+      const payBtn = document.getElementById('btn-payout-month');
+      payBtn.textContent = t.payoutBtn(cm.earned.toLocaleString());
+      payBtn.classList.toggle('hidden', cm.earned <= 0);
 
       document.getElementById('cal-weekdays').innerHTML = t.weekdays.map(w => `<div>${w}</div>`).join('');
 
-      const firstDay = (new Date(calYear, calMonth, 1).getDay() + 6) % 7; // Mon=0
+      const firstDay = (new Date(calYear, calMonth, 1).getDay() + 6) % 7;
       const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
       const grid = document.getElementById('cal-grid');
       let html = '';
@@ -783,25 +854,26 @@
       for (let d = 1; d <= daysInMonth; d++) {
         const iso = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
         const sh = state.shifts[iso];
+        const earnedDay = shiftTotalPln(sh);
         const isSel = iso === selectedDate;
-        const hasWork = sh && (sh.hours > 0 || sh.bonus > 0);
         html += `
-          <button onclick="selectCalDay('${iso}')" class="rounded-xl p-1.5 text-center border transition flex flex-col items-center justify-center min-h-[46px] ${
-            isSel ? 'bg-indigo-600/40 border-indigo-400' : (hasWork ? 'bg-emerald-500/15 border-emerald-500/30' : 'bg-slate-950/70 border-slate-800/80')
+          <button onclick="selectCalDay('${iso}')" class="rounded-xl p-1 text-center border transition flex flex-col items-center justify-center min-h-[48px] ${
+            isSel ? 'bg-indigo-600/40 border-indigo-400' : (earnedDay > 0 ? 'bg-amber-500/15 border-amber-500/35' : 'bg-slate-950/70 border-slate-800/80')
           }">
             <span class="text-xs font-bold ${isSel ? 'text-white' : 'text-slate-200'}">${d}</span>
-            ${hasWork ? `<span class="text-[9px] text-emerald-300 font-semibold">${sh.hours}h</span>` : `<span class="text-[9px] text-slate-600">·</span>`}
+            ${earnedDay > 0 ? `<span class="text-[9px] text-amber-300 font-bold leading-tight">${earnedDay}zł</span>` : `<span class="text-[9px] text-slate-600">·</span>`}
           </button>`;
       }
       grid.innerHTML = html;
 
-      // Editor labels
       document.getElementById('shift-ed-title').textContent = t.shiftEdTitle(selectedDate);
       document.getElementById('btn-del-shift').textContent = t.delShift;
       document.getElementById('btn-del-shift').classList.toggle('hidden', !state.shifts[selectedDate]);
       document.getElementById('btn-dayoff').textContent = t.dayOff;
       document.getElementById('lbl-sh-hours').textContent = t.shHours;
       document.getElementById('lbl-sh-rate').textContent = t.shRate;
+      document.getElementById('lbl-sh-ex-hours').textContent = t.shExHours;
+      document.getElementById('lbl-sh-ex-rate').textContent = t.shExRate;
       document.getElementById('lbl-sh-bonus').textContent = t.shBonus;
       document.getElementById('btn-save-shift').textContent = t.saveShift;
       updateShiftPreview();
@@ -810,17 +882,23 @@
     window.selectCalDay = function(iso) {
       selectedDate = iso;
       const sh = state.shifts[iso];
-      document.getElementById('sh-hours').value = sh ? sh.hours : 8;
-      document.getElementById('sh-rate').value = sh ? sh.rate : (state.profile.rate || 35);
+      document.getElementById('sh-hours').value = sh ? (sh.hours || 0) : 8;
+      document.getElementById('sh-rate').value = sh ? (sh.rate || 0) : (state.profile.rate || 35);
+      document.getElementById('sh-ex-hours').value = sh ? (sh.exHours || 0) : 0;
+      document.getElementById('sh-ex-rate').value = sh ? (sh.exRate || Math.round((state.profile.rate || 35) * 1.5)) : Math.round((state.profile.rate || 35) * 1.5);
       document.getElementById('sh-bonus').value = sh ? (sh.bonus || 0) : 0;
       renderCalendar();
     };
 
     function updateShiftPreview() {
-      const h = Number(document.getElementById('sh-hours').value) || 0;
-      const r = Number(document.getElementById('sh-rate').value) || 0;
-      const b = Number(document.getElementById('sh-bonus').value) || 0;
-      document.getElementById('sh-preview').textContent = `= ${Math.round(h * r + b)} zł`;
+      const total = shiftTotalPln({
+        hours: document.getElementById('sh-hours').value,
+        rate: document.getElementById('sh-rate').value,
+        exHours: document.getElementById('sh-ex-hours').value,
+        exRate: document.getElementById('sh-ex-rate').value,
+        bonus: document.getElementById('sh-bonus').value
+      });
+      document.getElementById('sh-preview').textContent = `= ${total} zł`;
     }
 
     // ====== EXPENSES & GOALS ======
@@ -842,7 +920,6 @@
         </button>
       `).join('');
 
-      // Breakdown bars
       const barsBox = document.getElementById('exp-bars');
       const entries = Object.entries(m.byCat).sort((a, b) => b[1] - a[1]);
       if (!entries.length) {
@@ -864,7 +941,6 @@
         }).join('');
       }
 
-      // Recent expenses
       const recent = state.expenses.filter(e => e.date.startsWith(ym)).slice(0, 8);
       document.getElementById('exp-list').innerHTML = recent.map(e => {
         const cat = CATS.find(c => c.id === e.cat) || CATS[0];
@@ -882,7 +958,6 @@
           </div>`;
       }).join('');
 
-      // Goals
       document.getElementById('goals-title').textContent = t.goalsTitle;
       document.getElementById('goals-sub').textContent = t.goalsSub;
       document.getElementById('g-title').placeholder = t.gTitlePh;
@@ -903,10 +978,8 @@
         gBox.innerHTML = state.goals.map(g => {
           const pct = Math.min(100, Math.round(((g.saved || 0) / Math.max(1, g.target)) * 100));
           const rem = Math.max(0, g.target - (g.saved || 0));
-          const gy = Number((g.month || '2027-12').slice(0, 4));
-          const gm = Number((g.month || '2027-12').slice(5, 7));
-          const monthsLeft = Math.max(1, (gy - curY) * 12 + (gm - curM) + 1);
-          const perM = Math.ceil(rem / monthsLeft);
+          const mLeft = goalMonthsLeft(g.month, curY, curM);
+          const perM = Math.ceil(rem / mLeft);
           return `
             <div class="rounded-2xl bg-slate-950/90 border border-slate-800 p-3.5 space-y-2">
               <div class="flex items-start justify-between gap-2">
@@ -915,7 +988,7 @@
                   <div class="text-[11px] text-slate-400">${g.saved} / ${g.target} zł · ${g.month}</div>
                 </div>
                 <div class="text-right">
-                  <div class="text-xs font-bold text-amber-300">${t.gPerMonth(perM)}</div>
+                  <div class="text-xs font-bold text-amber-300">${t.gPerMonth(perM, mLeft)}</div>
                   <div class="flex items-center gap-1.5 mt-1 justify-end">
                     <button onclick="addGoalSaved(${g.id}, 100)" class="px-2 py-0.5 rounded bg-emerald-600/30 text-emerald-300 text-[10px] font-bold">${t.gAdd100}</button>
                     <button onclick="delGoal(${g.id})" class="text-slate-600 hover:text-rose-400 text-xs">✕</button>
@@ -1039,7 +1112,32 @@
       saveState();
     });
 
-    // Calendar nav & shift save
+    // Manual top-up modal
+    document.getElementById('btn-manual-topup').addEventListener('click', () => {
+      document.getElementById('tu-amount').value = '';
+      document.getElementById('topup-modal').classList.remove('hidden');
+    });
+    document.getElementById('close-topup').addEventListener('click', () => document.getElementById('topup-modal').classList.add('hidden'));
+    document.getElementById('btn-tu-add').addEventListener('click', () => {
+      const amt = Number(document.getElementById('tu-amount').value) || 0;
+      if (amt > 0) {
+        state.profile.startBalance = (Number(state.profile.startBalance) || 0) + amt;
+        document.getElementById('c-start').value = state.profile.startBalance;
+        saveState();
+        document.getElementById('topup-modal').classList.add('hidden');
+      }
+    });
+    document.getElementById('btn-tu-set').addEventListener('click', () => {
+      const amt = Number(document.getElementById('tu-amount').value);
+      if (!isNaN(amt) && amt >= 0) {
+        state.profile.startBalance = amt;
+        document.getElementById('c-start').value = state.profile.startBalance;
+        saveState();
+        document.getElementById('topup-modal').classList.add('hidden');
+      }
+    });
+
+    // Calendar nav, payout & shift save
     document.getElementById('btn-prev-month').addEventListener('click', () => {
       calMonth--; if (calMonth < 0) { calMonth = 11; calYear--; }
       renderCalendar();
@@ -1048,15 +1146,27 @@
       calMonth++; if (calMonth > 11) { calMonth = 0; calYear++; }
       renderCalendar();
     });
+    document.getElementById('btn-payout-month').addEventListener('click', () => {
+      const cm = getMonthMetrics(currentMonthPrefix());
+      if (cm.earned > 0 && confirm(I18N[state.lang].payoutConfirm(cm.earned.toLocaleString()))) {
+        state.profile.startBalance = (Number(state.profile.startBalance) || 0) + cm.earned;
+        document.getElementById('c-start').value = state.profile.startBalance;
+        saveState();
+      }
+    });
     document.querySelectorAll('.q-hour').forEach(b => b.addEventListener('click', () => {
       document.getElementById('sh-hours').value = b.dataset.h;
       updateShiftPreview();
     }));
-    ['sh-hours', 'sh-rate', 'sh-bonus'].forEach(id => document.getElementById(id).addEventListener('input', updateShiftPreview));
+    ['sh-hours', 'sh-rate', 'sh-ex-hours', 'sh-ex-rate', 'sh-bonus'].forEach(id =>
+      document.getElementById(id).addEventListener('input', updateShiftPreview)
+    );
     document.getElementById('btn-save-shift').addEventListener('click', () => {
       state.shifts[selectedDate] = {
         hours: Number(document.getElementById('sh-hours').value) || 0,
         rate: Number(document.getElementById('sh-rate').value) || 0,
+        exHours: Number(document.getElementById('sh-ex-hours').value) || 0,
+        exRate: Number(document.getElementById('sh-ex-rate').value) || 0,
         bonus: Number(document.getElementById('sh-bonus').value) || 0
       };
       saveState();
@@ -1190,10 +1300,10 @@
       ctx.fillText(state.profile.name || 'Mój bilans', 90, 320);
 
       const cards = [
-        { k: state.lang === 'pl' ? 'ZAROBIONO / GODZINY' : 'ЗАРОБЛЕНО / ГОДИНИ', v: `${m.earned} zł (${m.totalHours} h)`, c: '#34d399' },
+        { k: state.lang === 'pl' ? 'NALICZONO W KALENDARZU' : 'НАРАХОВАНО В КАЛЕНДАРІ', v: `${m.earned} zł (${m.totalHours} h)`, c: '#fbbf24' },
         { k: state.lang === 'pl' ? 'WYDANO' : 'ВИТРАЧЕНО', v: `${m.spent} zł`, c: '#fb7185' },
-        { k: state.lang === 'pl' ? 'AKTUALNY BALANS' : 'ПОТОЧНИЙ БАЛАНС', v: `${m.balance} zł`, c: '#ffffff' },
-        { k: state.lang === 'pl' ? 'URATOWANO (PAUZA 48H)' : 'ВРЯТОВАНО (ПАУЗА 48Г)', v: `${state.savedByBrake || 0} zł`, c: '#fbbf24' }
+        { k: state.lang === 'pl' ? 'POZOSTAŁO NA KONCIE' : 'ЗАЛИШИЛОСЬ НА РАХУНКУ', v: `${m.balance} zł`, c: '#34d399' },
+        { k: state.lang === 'pl' ? 'URATOWANO (PAUZA 48H)' : 'ВРЯТОВАНО (ПАУЗА 48Г)', v: `${state.savedByBrake || 0} zł`, c: '#a5b4fc' }
       ];
       cards.forEach((item, i) => {
         const y = 480 + i * 280;
