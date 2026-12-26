@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Pauza48 — Anty-impuls & Skarbonka</title>
+  <meta name="theme-color" content="#0b0f19" />
+  <link rel="manifest" href="manifest.json" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #0b0f19;
+      color: #f8fafc;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .compass-grid {
+      background:
+        radial-gradient(circle at 82% 18%, rgba(250, 204, 21, 0.24), transparent 45%),
+        radial-gradient(circle at 18% 18%, rgba(239, 68, 68, 0.28), transparent 45%),
+        radial-gradient(circle at 18% 82%, rgba(99, 102, 241, 0.26), transparent 45%),
+        radial-gradient(circle at 82% 82%, rgba(16, 185, 129, 0.24), transparent 45%),
+        #111827;
+      touch-action: none;
+    }
+    @keyframes burnAway {
+      0% { opacity: 1; transform: scale(1); filter: blur(0px); color: #f8fafc; }
+      40% { opacity: 0.9; transform: scale(1.01); filter: blur(1px); color: #fb923c; background-color: rgba(234, 88, 12, 0.22); }
+      100% { opacity: 0; transform: scale(0.95) translateY(-18px); filter: blur(10px); color: #ef4444; }
+    }
+    .burning { animation: burnAway 1.1s ease-in forwards; }
+    .glass {
+      background: rgba(17, 24, 39, 0.8);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Bar -->
+  <header class="sticky top-0 z-30 glass border-b border-slate-800/80">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-400 flex items-center justify-center font-extrabold text-slate-950 text-sm">
+          48
+        </div>
+        <div>
+          <div class="font-bold text-sm tracking-tight leading-none">Pauza48</div>
+          <div id="badge-privacy" class="text-[11px] text-emerald-400/90 mt-0.5"></div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="lang-toggle" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition">
+          UA
+        </button>
+        <button id="btn-pro-header" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white transition">
+          Pro · 39 zł
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="flex-1 max-w-3xl w-full mx-auto px-4 py-5 pb-24 space-y-5">
+
+    <!-- Navigation Tabs -->
+    <nav class="grid grid-cols-4 gap-1.5 p-1 rounded-2xl bg-slate-900/90 border border-slate-800">
+      <button data-tab="brake" id="nav-brake" class="tab-btn py-2.5 rounded-xl text-[11px] sm:text-xs font-semibold transition bg-slate-800 text-white"></button>
+      <button data-tab="freezer" id="nav-freezer" class="tab-btn py-2.5 rounded-xl text-[11px] sm:text-xs font-semibold transition text-slate-400 hover:text-white"></button>
+      <button data-tab="calm" id="nav-calm" class="tab-btn py-2.5 rounded-xl text-[11px] sm:text-xs font-semibold transition text-slate-400 hover:text-white"></button>
+      <button data-tab="wrapped" id="nav-wrapped" class="tab-btn py-2.5 rounded-xl text-[11px] sm:text-xs font-semibold transition text-slate-400 hover:text-white"></button>
+    </nav>
+
+    <!-- TAB 1: IMPULSE BRAKE (MAIN ENTRY) -->
+    <section id="view-brake" class="space-y-4">
+      <div class="glass rounded-3xl p-5 sm:p-6 space-y-5">
+        <div>
+          <h1 id="brake-title" class="text-xl sm:text-2xl font-bold tracking-tight"></h1>
+          <p id="brake-sub" class="text-xs sm:text-sm text-slate-400 mt-1"></p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label id="lbl-item" class="block text-xs text-slate-400 mb-1"></label>
+            <input id="imp-name" type="text" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-400" />
+          </div>
+          <div>
+            <label id="lbl-price" class="block text-xs text-slate-400 mb-1"></label>
+            <input id="imp-price" type="number" min="1" value="180" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-400" />
+          </div>
+          <div>
+            <label id="lbl-rate" class="block text-xs text-slate-400 mb-1"></label>
+            <input id="imp-rate" type="number" min="1" value="40" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-400" />
+          </div>
+        </div>
+
+        <!-- Hours of life box -->
+        <div class="rounded-2xl bg-slate-950/90 border border-slate-800 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <div id="lbl-hours-cost" class="text-xs text-slate-400"></div>
+            <div id="imp-hours-output" class="text-2xl sm:text-3xl font-extrabold text-amber-300 mt-0.5">4.5 h</div>
+          </div>
+          <div id="imp-question" class="text-xs text-slate-400 max-w-xs"></div>
+        </div>
+
+        <!-- Emotional trigger selector -->
+        <div class="space-y-2">
+          <div id="lbl-trigger" class="text-xs font-medium text-slate-300"></div>
+          <div id="trigger-chips" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- Action buttons -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+          <button id="btn-freeze" class="py-3 px-4 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 text-sm font-bold text-white transition">
+          </button>
+          <button id="btn-skip-now" class="py-3 px-4 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-sm font-semibold text-emerald-300 transition">
+          </button>
+        </div>
+
+        <p id="brake-feedback" class="hidden text-xs text-emerald-400 font-medium"></p>
+      </div>
+    </section>
+
+    <!-- TAB 2: 48H FREEZER -->
+    <section id="view-freezer" class="hidden space-y-4">
+      <div class="glass rounded-3xl p-5 sm:p-6 space-y-4">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <h2 id="frz-title" class="text-lg font-bold text-cyan-300"></h2>
+            <p id="frz-sub" class="text-xs text-slate-400 mt-0.5"></p>
+          </div>
+          <span id="frz-limit-badge" class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-800 text-slate-300"></span>
+        </div>
+
+        <div id="freezer-list" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: ANTI-STRESS & DETOX -->
+    <section id="view-calm" class="hidden space-y-4">
+      <div class="flex gap-2 overflow-x-auto pb-1">
+        <button data-tool="compass" id="pill-compass" class="tool-pill shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-500/20 text-indigo-200 border border-indigo-500/40"></button>
+        <button data-tool="rage" id="pill-rage" class="tool-pill shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700"></button>
+        <button data-tool="traps" id="pill-traps" class="tool-pill shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700"></button>
+        <button data-tool="noise" id="pill-noise" class="tool-pill shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700"></button>
+      </div>
+
+      <!-- SUB-TOOL 1: 2D COMPASS (FREE) -->
+      <div id="tool-compass" class="tool-card glass rounded-3xl p-5 space-y-4">
+        <div>
+          <h2 id="cmp-title" class="text-lg font-bold"></h2>
+          <p id="cmp-sub" class="text-xs text-slate-400 mt-0.5"></p>
+        </div>
+
+        <div class="relative max-w-sm mx-auto">
+          <div id="compass-pad" class="compass-grid relative w-full aspect-square rounded-3xl border border-slate-700/80 cursor-crosshair overflow-hidden select-none">
+            <div class="absolute inset-x-0 top-1/2 h-px bg-white/15 pointer-events-none"></div>
+            <div class="absolute inset-y-0 left-1/2 w-px bg-white/15 pointer-events-none"></div>
+            <span id="axis-top" class="absolute top-2.5 left-1/2 -translate-x-1/2 text-[10px] font-semibold uppercase text-slate-300/80 pointer-events-none"></span>
+            <span id="axis-bottom" class="absolute bottom-2.5 left-1/2 -translate-x-1/2 text-[10px] font-semibold uppercase text-slate-300/80 pointer-events-none"></span>
+            <span id="axis-left" class="absolute left-2.5 top-1/2 -translate-y-1/2 text-[10px] font-semibold text-rose-300/80 pointer-events-none"></span>
+            <span id="axis-right" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] font-semibold text-emerald-300/80 pointer-events-none"></span>
+            <div id="compass-dot" class="hidden absolute w-6 h-6 -ml-3 -mt-3 rounded-full bg-white shadow-[0_0_20px_rgba(255,255,255,0.9)] border-4 border-indigo-600 pointer-events-none"></div>
+          </div>
+        </div>
+
+        <div id="compass-result" class="hidden rounded-2xl bg-slate-950/80 border border-slate-800 p-4 space-y-2">
+          <div id="compass-zone-title" class="text-sm font-bold text-cyan-300"></div>
+          <p id="compass-advice" class="text-xs text-slate-300 leading-relaxed"></p>
+        </div>
+      </div>
+
+      <!-- SUB-TOOL 2: RAGE ROOM (FREE) -->
+      <div id="tool-rage" class="tool-card hidden glass rounded-3xl p-5 space-y-4">
+        <div>
+          <h2 id="rage-title" class="text-lg font-bold text-rose-300"></h2>
+          <p id="rage-desc" class="text-xs text-slate-400 mt-1"></p>
+        </div>
+        <textarea id="rage-input" rows="4" class="w-full rounded-2xl bg-slate-950/90 border border-slate-700 p-4 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-rose-500"></textarea>
+        <button id="btn-burn" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-sm font-semibold text-white transition"></button>
+        <p id="rage-feedback" class="hidden text-xs text-emerald-400 font-medium"></p>
+      </div>
+
+      <!-- SUB-TOOL 3: 12 MARKETPLACE TRAPS (PRO) -->
+      <div id="tool-traps" class="tool-card hidden glass rounded-3xl p-5 space-y-4">
+        <div>
+          <h2 id="traps-title" class="text-lg font-bold text-amber-300"></h2>
+          <p id="traps-desc" class="text-xs text-slate-400 mt-1"></p>
+        </div>
+
+        <div id="traps-locked" class="rounded-2xl bg-slate-950/80 border border-indigo-500/30 p-5 text-center space-y-3">
+          <div id="traps-lock-title" class="text-sm font-semibold text-white"></div>
+          <p id="traps-lock-desc" class="text-xs text-slate-400"></p>
+          <button class="open-paywall px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white transition" id="btn-unlock-traps"></button>
+        </div>
+
+        <div id="traps-content" class="hidden space-y-2.5"></div>
+      </div>
+
+      <!-- SUB-TOOL 4: BROWN NOISE (PRO) -->
+      <div id="tool-noise" class="tool-card hidden glass rounded-3xl p-5 space-y-4">
+        <div>
+          <h2 id="noise-title" class="text-lg font-bold text-cyan-300"></h2>
+          <p id="noise-desc" class="text-xs text-slate-400 mt-1"></p>
+        </div>
+
+        <div id="noise-locked" class="rounded-2xl bg-slate-950/80 border border-cyan-500/30 p-5 text-center space-y-3">
+          <div id="noise-lock-title" class="text-sm font-semibold text-white"></div>
+          <p id="noise-lock-desc" class="text-xs text-slate-400"></p>
+          <button class="open-paywall px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white transition" id="btn-unlock-noise"></button>
+        </div>
+
+        <div id="noise-content" class="hidden space-y-4">
+          <div class="flex flex-wrap items-center gap-3">
+            <button id="btn-noise-toggle" class="px-5 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-sm font-semibold text-white transition"></button>
+            <div id="focus-timer" class="font-mono text-lg font-bold text-cyan-300">15:00</div>
+          </div>
+          <div class="flex items-center gap-3">
+            <span id="lbl-vol" class="text-xs text-slate-400"></span>
+            <input id="noise-vol" type="range" min="0.02" max="0.35" step="0.01" value="0.12" class="w-40 accent-cyan-400" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: WRAPPED & COFFEE -->
+    <section id="view-wrapped" class="hidden space-y-4">
+      <div class="glass rounded-3xl p-5 sm:p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 id="wrap-title" class="text-xl font-bold"></h2>
+            <p id="wrap-sub" class="text-xs text-slate-400 mt-0.5"></p>
+          </div>
+          <button id="btn-download-card" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-fuchsia-600 hover:from-indigo-500 hover:to-fuchsia-500 text-xs font-semibold text-white transition"></button>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="rounded-2xl bg-slate-950/90 border border-slate-800 p-4">
+            <div id="stat-lbl-1" class="text-[11px] text-slate-400"></div>
+            <div id="stat-saved" class="text-2xl font-extrabold text-emerald-400 mt-1">0 zł</div>
+          </div>
+          <div class="rounded-2xl bg-slate-950/90 border border-slate-800 p-4">
+            <div id="stat-lbl-2" class="text-[11px] text-slate-400"></div>
+            <div id="stat-hours" class="text-2xl font-extrabold text-amber-300 mt-1">0 h</div>
+          </div>
+          <div class="rounded-2xl bg-slate-950/90 border border-slate-800 p-4">
+            <div id="stat-lbl-3" class="text-[11px] text-slate-400"></div>
+            <div id="stat-resisted" class="text-2xl font-extrabold text-white mt-1">0</div>
+          </div>
+          <div class="rounded-2xl bg-slate-950/90 border border-slate-800 p-4">
+            <div id="stat-lbl-4" class="text-[11px] text-slate-400"></div>
+            <div id="stat-top" class="text-sm font-bold text-indigo-300 mt-2 truncate">—</div>
+          </div>
+        </div>
+
+        <!-- Postaw kawę (Naffy 0% commission) -->
+        <div class="rounded-2xl bg-amber-500/10 border border-amber-500/30 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div id="coffee-title" class="text-sm font-bold text-amber-200"></div>
+            <div id="coffee-sub" class="text-xs text-slate-300 mt-0.5"></div>
+          </div>
+          <a id="naffy-coffee-link" href="https://www.naffy.io/" target="_blank" rel="noopener" class="shrink-0 text-center px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition"></a>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <span id="lbl-history" class="text-xs font-semibold text-slate-400 uppercase tracking-wider"></span>
+            <button id="btn-clear-data" class="text-[11px] text-slate-500 hover:text-rose-400 transition"></button>
+          </div>
+          <div id="history-list" class="space-y-2 text-xs text-slate-300"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Paywall Modal (39 zł one-time, Naffy) -->
+  <div id="paywall-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass max-w-md w-full rounded-3xl p-6 space-y-5 border border-slate-700">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <span id="pw-badge" class="text-[11px] font-semibold uppercase tracking-wider text-indigo-400"></span>
+          <h3 id="pw-title" class="text-xl font-bold text-white mt-1"></h3>
+        </div>
+        <button id="close-paywall" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm">✕</button>
+      </div>
+
+      <ul id="pw-list" class="space-y-2 text-xs sm:text-sm text-slate-300"></ul>
+
+      <a id="naffy-pro-link" href="https://www.naffy.io/" target="_blank" rel="noopener" class="block rounded-2xl border-2 border-indigo-500 bg-indigo-950/50 hover:bg-indigo-900/50 p-4 text-center transition">
+        <div id="pw-price-sub" class="text-xs text-indigo-300"></div>
+        <div class="text-2xl font-extrabold text-white mt-0.5">39 zł</div>
+        <div id="pw-cta" class="text-xs font-semibold text-cyan-300 mt-1"></div>
+      </a>
+
+      <div class="pt-3 border-t border-slate-800 space-y-2">
+        <label id="pw-code-lbl" class="block text-xs text-slate-400"></label>
+        <div class="flex gap-2">
+          <input id="unlock-code-input" type="text" placeholder="PAUZA48PRO" class="flex-1 rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white uppercase focus:outline-none focus:border-indigo-400" />
+          <button id="btn-apply-code" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white transition"></button>
+        </div>
+        <p id="unlock-msg" class="text-xs hidden"></p>
+      </div>
+
+      <p id="pw-disclaimer" class="text-[11px] text-slate-500 leading-relaxed"></p>
+    </div>
+  </div>
+
+  <!-- Offscreen Canvas for Wrapped 9:16 PNG -->
+  <canvas id="wrapped-canvas" width="1080" height="1920" class="hidden"></canvas>
+
+  <script>
+    // ====== CONFIG (Вставь свои ссылки Naffy.io перед запуском) ======
+    const VALID_CODES = ['PAUZA48PRO', 'PRO2027'];
+    const NAFFY_LINKS = {
+      pro39: 'https://www.naffy.io/',
+      coffee: 'https://www.naffy.io/'
+    };
+    const FREE_FREEZER_LIMIT = 3;
+    const STORAGE_KEY = 'pauza48_v1';
+
+    let state = loadState();
+    let selectedTriggerIdx = 0;
+    let audioCtx = null, noiseNode = null, gainNode = null, isNoisePlaying = false, focusInterval = null;
+
+    const I18N = {
+      pl: {
+        langBtn: 'UA',
+        privacy: 'Local-First · dane tylko u Ciebie',
+        proBtn: 'Pro · 39 zł',
+        proActive: '✓ Pro aktywne',
+        navBrake: '🛑 Hamulec',
+        navFreezer: '❄️ Zamrażarka',
+        navCalm: '🧭 Antystres',
+        navWrapped: '📊 Skarbonka',
+        brakeTitle: 'Zanim klikniesz „Kup teraz”',
+        brakeSub: 'Przelicz zachciankę na godziny swojego życia i zamroź ją na 48 godzin.',
+        lblItem: 'Co chcesz kupić?',
+        itemPlaceholder: 'Np. buty z Zalando / gadżet z Temu',
+        lblPrice: 'Cena (zł)',
+        lblRate: 'Twój zarobek za 1h (zł)',
+        lblHoursCost: 'Ten zakup kosztuje Cię:',
+        hoursUnit: 'godz. życia',
+        impQuestion: 'Pytanie na pauzę: kupujesz samą rzecz, czy szybką dopaminę na 15 minut?',
+        lblTrigger: 'Co teraz czujesz? (Twój wyzwalacz):',
+        triggers: ['Nuda', 'Stres / napięcie', 'Promocja / FOMO', 'Zmęczenie', 'Złość', 'Nagroda dla siebie'],
+        btnFreeze: '❄️ Zamroź na 48 godzin',
+        btnSkipNow: '✓ Odpuść teraz (+ do skarbonki)',
+        frzLimitHit: 'Darmowy limit Zamrażarki (3 rzeczy) wyczerpany. Odblokuj Pro (39 zł na zawsze) lub rozstrzygnij starszą rzecz.',
+        frzAdded: '❄️ Zamrożono na 48h! Wróć tu za 2 dni — w 80% przypadków chęć mija.',
+        savedNow: (p) => `✓ Brawo! +${p} zł dodane do Twojej skarbonki.`,
+        frzTitle: 'Zamrażarka 48h',
+        frzSub: 'Rzeczy, którym dałeś(-aś) czas na ostygnięcie. Gdy minie 48h, zdecyduj na chłodno.',
+        frzEmpty: 'Zamrażarka jest pusta. Dodaj pierwszą zachciankę w zakładce Hamulec.',
+        frzReady: 'Minęło 48h! Nadal tego chcesz?',
+        frzLeft: 'Pozostało:',
+        btnResisted: 'Odpuściłem (+zł)',
+        btnBought: 'Jednak kupiłem',
+        pillCompass: '🧭 Kompas 2D',
+        pillRage: '🔥 Pokój złości',
+        pillTraps: '🛒 Pułapki sklepów',
+        pillNoise: '🎧 Szum brązowy',
+        cmpTitle: 'Kompas emocji — co chcesz „zakupić”?',
+        cmpSub: 'Dotknij punktu na mapie. Nazwanie emocji obniża chęć kompulsywnego zakupu.',
+        axisTop: 'Wysokie napięcie',
+        axisBottom: 'Spadek energii',
+        axisLeft: 'Trudno',
+        axisRight: 'Lekko',
+        zones: {
+          tl: { t: 'Wysokie napięcie (Stres / Złość / FOMO)', a: 'Twój mózg szuka szybkiego rozładowania. Zanim otworzysz Allegro lub Temu, spal złość w Pokoju złości albo odłóż telefon na 10 minut.' },
+          bl: { t: 'Niska energia (Zmęczenie / Nuda / Smutek)', a: 'Zakupy wieczorem przy zmęczeniu to najczęstsza pułapka dopaminowa. Zamroź produkt na 48h — rano emocja opadnie.' },
+          tr: { t: 'Wysoka energia (Ekscytacja / Euforia)', a: 'Świetny nastrój też sprzyja wydawaniu („zasłużyłem!”). Zapisz ten stan i nie zamieniaj go odruchowo w rachunek BLIK.' },
+          br: { t: 'Spokój i równowaga', a: 'To najlepszy moment na racjonalne decyzje. Jeśli w Zamrażarce coś czeka ponad 48h — teraz oceń to na chłodno.' }
+        },
+        rageTitle: 'Cyfrowy pokój złości',
+        rageDesc: 'Wyrzuć z siebie stres zamiast wydawać pieniądze na pocieszenie. Tekst spłonie bez śladu.',
+        ragePh: 'Napisz wszystko, co Cię dziś wkurzyło...',
+        btnBurn: 'Spal i odetchnij',
+        rageDone: '✓ Tekst zniszczony. Zrób 3 głębokie wdechy — portfel bezpieczny.',
+        trapsTitle: '12 pułapek Allegro, Temu i Zalando',
+        trapsDesc: 'Szybka lista manipulacji sklepów i gotowe antidotum, które ratuje budżet.',
+        lockTitle: 'Dostępne w pakiecie Pro (39 zł na zawsze)',
+        lockDesc: 'Odblokowuje bezlimitową Zamrażarkę, 12 pułapek sklepów, Szum brązowy i PDF-przewodnik.',
+        btnUnlock: 'Odblokuj Pro lub wpisz kod',
+        trapsList: [
+          ['Fałszywe liczniki „Oferta wygasa za 04:59”', 'Odśwież stronę w trybie incognito — licznik zwykle startuje od nowa.'],
+          ['Darmowa dostawa od 45 zł (Smart)', 'Dokładanie rzeczy za 25 zł, żeby oszczędzić 10 zł na przesyłce, to strata 15 zł.'],
+          ['Koło fortuny i kupony na Temu', 'Kupon „-200 zł” wymaga wydania 600 zł na rzeczy, których nie planowałeś(-aś).'],
+          ['„Ostatnie 2 sztuki w magazynie”', 'Klasyczny wyzwalacz FOMO. Jeśli zniknie — za tydzień pojawi się identyczny produkt.'],
+          ['Płatności odroczone (PayPo / Klarna)', 'Oszukują mózg, że zakupy są „za darmo”. Zawsze wpisuj pełną cenę w Hamulec.'],
+          ['Przekreślona „cena katalogowa”', 'Nie patrz na procent rabatu, patrz na liczbę godzin swojej pracy za tę kwotę.']
+        ],
+        noiseTitle: 'Szum brązowy — reset przebodźcowania',
+        noiseDesc: 'Głęboki, spokojny szum generowany lokalnie w przeglądarce. Pomaga odciąć się od scrollowania sklepów.',
+        btnNoiseStart: '▶ Włącz szum + 15:00',
+        btnNoiseStop: '⏹ Zatrzymaj szum',
+        lblVol: 'Głośność:',
+        wrapTitle: 'Twoja Skarbonka & Wrapped',
+        wrapSub: 'Wszystko liczone lokalnie na telefonie — pobierz kartę na Stories / TikTok.',
+        btnDownload: '⬇ Pobierz kartę 9:16 (PNG)',
+        stat1: 'Uratowane pieniądze',
+        stat2: 'Odzyskany czas życia',
+        stat3: 'Powstrzymane impulsy',
+        stat4: 'Główny wyzwalacz',
+        coffeeTitle: 'Pauza48 uratowała Ci już trochę gotówki?',
+        coffeeSub: 'Aplikacja nie ma reklam. Możesz wesprzeć autora kawą przez BLIK (0% prowizji Naffy).',
+        coffeeBtn: '☕ Postaw kawę',
+        lblHistory: 'Ostatnie decyzje',
+        btnClear: 'Wyczyść dane',
+        clearConfirm: 'Usunąć wszystkie lokalne dane z tego urządzenia?',
+        historyEmpty: 'Brak wpisów. Użyj Hamulca lub Zamrażarki, aby zobaczyć pierwsze oszczędności.',
+        pwBadge: 'Pauza48 Pro · Bez subskrypcji',
+        pwTitle: 'Pełny dostęp na zawsze',
+        pwItems: [
+          '✓ Bezlimitowa Zamrażarka 48h (w darmowej max 3 rzeczy)',
+          '✓ Baza pułapek Allegro / Temu / Zalando + PDF-przewodnik',
+          '✓ Generator szumu brązowego na przebodźcowanie',
+          '✓ Jednorazowa płatność BLIK na Naffy.io — zero abonamentu'
+        ],
+        pwPriceSub: 'Jednorazowo · Dostęp na zawsze',
+        pwCta: 'Kup przez BLIK na Naffy.io →',
+        pwCodeLbl: 'Masz już kod z maila / PDF od Naffy? Wpisz poniżej:',
+        btnApplyCode: 'Aktywuj',
+        codeOk: '✓ Pakiet Pro aktywowany na zawsze!',
+        codeErr: 'Nieprawidłowy kod. Sprawdź wiadomość z Naffy.',
+        pwDisclaimer: 'Narzędzie służy do samorefleksji i higieny nawyków zakupowych. Nie stanowi porady finansowej ani medycznej.',
+        cardHeader: 'PAUZA48 · MÓJ BILANS',
+        cardTitle1: 'Odzyskane',
+        cardTitle2: 'pieniądze',
+        cardK1: 'URATOWANE PIENIĄDZE',
+        cardK2: 'ODZYSKANY CZAS ŻYCIA',
+        cardK3: 'POWSTRZYMANE IMPULSY',
+        cardK4: 'GŁÓWNY WYZWALACZ',
+        cardFooter: 'Bez reklam · 100% prywatności · pauza48'
+      },
+      ua: {
+        langBtn: 'PL',
+        privacy: 'Local-First · дані лише у вас',
+        proBtn: 'Pro · 39 zł',
+        proActive: '✓ Pro активний',
+        navBrake: '🛑 Стоп-кран',
+        navFreezer: '❄️ Морозилка',
+        navCalm: '🧭 Антистрес',
+        navWrapped: '📊 Скарбничка',
+        brakeTitle: 'Перш ніж натиснути «Купити»',
+        brakeSub: 'Переведіть спонтанне бажання в години свого життя і заморозьте його на 48 годин.',
+        lblItem: 'Що хочеться купити?',
+        itemPlaceholder: 'Напр. кросівки на Zalando / гаджет з Temu',
+        lblPrice: 'Ціна (zł)',
+        lblRate: 'Ваш дохід за 1 год (zł)',
+        lblHoursCost: 'Ця покупка коштує вам:',
+        hoursUnit: 'год. життя',
+        impQuestion: 'Питання на паузу: ви купуєте саму річ чи швидкий дофамін на 15 хвилин?',
+        lblTrigger: 'Що ви зараз відчуваєте? (Ваш тригер):',
+        triggers: ['Нудьга', 'Стрес / напруга', 'Знижка / FOMO', 'Втома', 'Злість', 'Нагорода собі'],
+        btnFreeze: '❄️ Заморозити на 48 годин',
+        btnSkipNow: '✓ Відмовитись зараз (+ у скарбничку)',
+        frzLimitHit: 'Безкоштовний ліміт Морозилки (3 речі) вичерпано. Відкрийте Pro (39 zł назавжди) або закрийте стару річ.',
+        frzAdded: '❄️ Заморожено на 48 год! Поверніться через 2 дні — у 80% випадків бажання зникає.',
+        savedNow: (p) => `✓ Чудово! +${p} zł додано до вашої скарбнички.`,
+        frzTitle: 'Морозилка на 48 год',
+        frzSub: 'Речі, яким ви дали час охолонути. Коли мине 48 год — прийміть рішення з холодною головою.',
+        frzEmpty: 'Морозилка порожня. Додайте першу покупку у вкладці Стоп-кран.',
+        frzReady: 'Минуло 48 год! Все ще хочете це купити?',
+        frzLeft: 'Залишилось:',
+        btnResisted: 'Передумав (+zł)',
+        btnBought: 'Все ж купив',
+        pillCompass: '🧭 Компас 2D',
+        pillRage: '🔥 Кімната люті',
+        pillTraps: '🛒 Пастки магазинів',
+        pillNoise: '🎧 Браунівський шум',
+        cmpTitle: 'Компас емоцій — що ви хочете «заїсти» шопінгом?',
+        cmpSub: 'Торкніться точки на карті. Точна назва емоції знижує бажання імпульсивної покупки.',
+        axisTop: 'Висока напруга',
+        axisBottom: 'Спад енергії',
+        axisLeft: 'Важко',
+        axisRight: 'Легко',
+        zones: {
+          tl: { t: 'Висока напруга (Стрес / Злість / FOMO)', a: 'Мозок шукає швидкої розрядки. Перш ніж відкривати Allegro чи Temu, спаліть злість у Кімнаті люті або відкладіть телефон на 10 хвилин.' },
+          bl: { t: 'Низька енергія (Втома / Нудьга / Сум)', a: 'Вечірні покупки від втоми — найчастіша дофамінова пастка. Заморозьте товар на 48 год — зранку емоція спаде.' },
+          tr: { t: 'Висока енергія (Ейфорія / Драйв)', a: 'Гарний настрій теж провокує витрати («я заслужив!»). Не перетворюйте радість автоматично на списання BLIK.' },
+          br: { t: 'Спокій і рівновага', a: 'Найкращий стан для зважених рішень. Якщо в Морозилці щось чекає понад 48 год — зараз оцініть це тверезо.' }
+        },
+        rageTitle: 'Цифрова кімната люті',
+        rageDesc: 'Виплесніть стрес без цензури замість витрачати гроші на втіху. Текст згорить без сліду.',
+        ragePh: 'Напишіть усе, що вас сьогодні бісить...',
+        btnBurn: 'Спалити і видихнути',
+        rageDone: '✓ Текст знищено. Зробіть 3 глибокі вдихи — гаманець у безпеці.',
+        trapsTitle: '12 пасток Allegro, Temu та Zalando',
+        trapsDesc: 'Короткий розбір маніпуляцій маркетплейсів і швидкий антидот для вашого бюджету.',
+        lockTitle: 'Доступно в пакеті Pro (39 zł назавжди)',
+        lockDesc: 'Відкриває безлімітну Морозилку, розбір пасток магазинів, Браунівський шум та PDF-гайд.',
+        btnUnlock: 'Відкрити Pro або ввести код',
+        trapsList: [
+          ['Фейкові таймери «Знижка зникне через 04:59»', 'Відкрийте сторінку в режимі інкогніто — таймер зазвичай запускається знову.'],
+          ['Безкоштовна доставка від 45 zł (Smart)', 'Докидати непотріб на 25 zł, щоб зекономити 10 zł на доставці — це мінус 15 zł.'],
+          ['Колесо фортуни та купони на Temu', 'Купон «-200 zł» змушує витратити 600 zł на речі, які ви не планували.'],
+          ['«Залишилось 2 штуки на складі»', 'Класичний тригер FOMO. Якщо розкуплять — за тиждень зʼявиться такий самий товар.'],
+          ['Відкладені платежі (PayPo / Klarna)', 'Обманюють мозок, ніби товар «безкоштовний». Завжди вводьте повну ціну у Стоп-кран.'],
+          ['Закреслена «стара ціна»', 'Не дивіться на відсоток знижки — дивіться на кількість годин вашої роботи за цю суму.']
+        ],
+        noiseTitle: 'Браунівський шум — перезавантаження',
+        noiseDesc: 'Глибокий спокійний шум, що генерується прямо в браузері. Допомагає перемкнутись від скролінгу магазинів.',
+        btnNoiseStart: '▶ Увімкнути шум + 15:00',
+        btnNoiseStop: '⏹ Зупинити шум',
+        lblVol: 'Гучність:',
+        wrapTitle: 'Ваша Скарбничка & Wrapped',
+        wrapSub: 'Все рахується локально на телефоні — завантажте картку для Stories / TikTok.',
+        btnDownload: '⬇ Завантажити картку 9:16 (PNG)',
+        stat1: 'Врятовані гроші',
+        stat2: 'Збережений час життя',
+        stat3: 'Зупинені імпульси',
+        stat4: 'Головний тригер',
+        coffeeTitle: 'Pauza48 вже врятувала вам гроші?',
+        coffeeSub: 'У додатку немає реклами. Можете пригостити автора кавою через BLIK (0% комісії Naffy).',
+        coffeeBtn: '☕ Пригостити кавою',
+        lblHistory: 'Останні рішення',
+        btnClear: 'Очистити дані',
+        clearConfirm: 'Видалити всі локальні дані з цього пристрою?',
+        historyEmpty: 'Поки порожньо. Скористайтеся Стоп-краном або Морозилкою, щоб побачити перші заощадження.',
+        pwBadge: 'Pauza48 Pro · Без підписок',
+        pwTitle: 'Повний доступ назавжди',
+        pwItems: [
+          '✓ Безлімітна Морозилка 48 год (у безкоштовній до 3 речей)',
+          '✓ Розбір пасток Allegro / Temu / Zalando + PDF-гайд',
+          '✓ Генератор браунівського шуму від перевантаження',
+          '✓ Разова оплата BLIK на Naffy.io — жодних автосписань'
+        ],
+        pwPriceSub: 'Разово · Доступ назавжди',
+        pwCta: 'Оплатити BLIK на Naffy.io →',
+        pwCodeLbl: 'Вже купили на Naffy? Введіть код із листа / PDF:',
+        btnApplyCode: 'Активувати',
+        codeOk: '✓ Пакет Pro активовано назавжди!',
+        codeErr: 'Код не знайдено. Перевірте лист від Naffy.',
+        pwDisclaimer: 'Інструмент призначений для саморефлексії та гігієни покупок. Не є фінансовою чи медичною порадою.',
+        cardHeader: 'PAUZA48 · МІЙ БАЛАНС',
+        cardTitle1: 'Врятовані',
+        cardTitle2: 'гроші',
+        cardK1: 'ВРЯТОВАНІ ГРОШІ',
+        cardK2: 'ЗБЕРЕЖЕНИЙ ЧАС ЖИТТЯ',
+        cardK3: 'ЗУПИНЕНІ ІМПУЛЬСИ',
+        cardK4: 'ГОЛОВНИЙ ТРИГЕР',
+        cardFooter: 'Без реклами · 100% приватність · pauza48'
+      }
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { lang: 'pl', isPro: false, hourlyRate: 40, freezer: [], logs: [] };
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderProUI();
+      renderFreezer();
+      renderWrapped();
+    }
+
+    // ====== UI & LANGUAGE ======
+    function applyLang() {
+      const t = I18N[state.lang];
+      document.documentElement.lang = state.lang;
+      document.getElementById('lang-toggle').textContent = t.langBtn;
+      document.getElementById('badge-privacy').textContent = t.privacy;
+      document.getElementById('nav-brake').textContent = t.navBrake;
+      document.getElementById('nav-freezer').textContent = t.navFreezer;
+      document.getElementById('nav-calm').textContent = t.navCalm;
+      document.getElementById('nav-wrapped').textContent = t.navWrapped;
+
+      document.getElementById('brake-title').textContent = t.brakeTitle;
+      document.getElementById('brake-sub').textContent = t.brakeSub;
+      document.getElementById('lbl-item').textContent = t.lblItem;
+      document.getElementById('imp-name').placeholder = t.itemPlaceholder;
+      document.getElementById('lbl-price').textContent = t.lblPrice;
+      document.getElementById('lbl-rate').textContent = t.lblRate;
+      document.getElementById('lbl-hours-cost').textContent = t.lblHoursCost;
+      document.getElementById('imp-question').textContent = t.impQuestion;
+      document.getElementById('lbl-trigger').textContent = t.lblTrigger;
+      document.getElementById('btn-freeze').textContent = t.btnFreeze;
+      document.getElementById('btn-skip-now').textContent = t.btnSkipNow;
+
+      // Trigger chips
+      const tc = document.getElementById('trigger-chips');
+      tc.innerHTML = '';
+      t.triggers.forEach((tr, idx) => {
+        const b = document.createElement('button');
+        b.className = 'px-3 py-1.5 rounded-xl text-xs font-medium border transition ' +
+          (idx === selectedTriggerIdx ? 'bg-indigo-600 text-white border-indigo-400' : 'bg-slate-900 text-slate-300 border-slate-700');
+        b.textContent = tr;
+        b.onclick = () => { selectedTriggerIdx = idx; applyLang(); };
+        tc.appendChild(b);
+      });
+
+      document.getElementById('frz-title').textContent = t.frzTitle;
+      document.getElementById('frz-sub').textContent = t.frzSub;
+
+      document.getElementById('pill-compass').textContent = t.pillCompass;
+      document.getElementById('pill-rage').textContent = t.pillRage;
+      document.getElementById('pill-traps').innerHTML = t.pillTraps + (state.isPro ? '' : ' <span class="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-indigo-500/30 text-indigo-20
